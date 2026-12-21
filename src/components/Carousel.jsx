@@ -1,113 +1,165 @@
-import React, { useRef, useState } from "react";
-// Import Swiper React components
-import { Swiper, SwiperSlide } from "swiper/react";
-
-// Import Swiper styles
-import "swiper/css";
-import "swiper/css/effect-cards";
-
-// import required modules
-import { Autoplay, EffectCards, Pagination } from "swiper/modules";
-
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getTopAnimeList } from "@/api/requestList";
-import { useNavigationById } from "@/hooks/UseNavigationById";
-import { CarouselLoader } from "@/Loaders/CarouselLoader";
-import { removeTags } from "@/utils/removeTags";
+import { FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import { FaPlay } from "react-icons/fa";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Autoplay, EffectFade, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/effect-fade";
+import "swiper/css/pagination";
+
+import { fetchTopAnime } from "@/api/apiRequests";
+import { AddToListButton } from "@/components/AddToListButton";
+import { CarouselLoader } from "@/Loaders/CarouselLoader";
+import { cn } from "@/lib/utils";
+import { removeTags } from "@/utils/removeTags";
+
+const titleOf = (anime) => anime.title.english ?? anime.title.userPreferred;
+
+const prefersReducedMotion = window.matchMedia(
+  "(prefers-reduced-motion: reduce)",
+).matches;
 
 export const Carousel = () => {
-  const navigate = useNavigationById();
-  const [anime, setAnime] = useState(null);
-
+  const [swiper, setSwiper] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
   const { isPending, isError, data } = useQuery({
     queryKey: ["top-anime"],
     queryFn: async () => {
-      const res = await getTopAnimeList(1, 10);
+      const res = await fetchTopAnime(1, 5);
       return res.results;
     },
   });
-
-  const defaultAnime = data ? data[0] : null;
-
-  const handleSlideChange = (swiper) => {
-    const currentAnime = data[swiper.activeIndex];
-    setAnime(currentAnime);
-  };
 
   if (isPending) {
     return <CarouselLoader />;
   }
 
-  return (
-    <>
-      <div className="h-full w-full grid grid-cols-4 relative overflow-hidden rounded-sm shadow-lg">
-        <div className="h-full hidden col-span-2 lg:flex flex-col gap-y-4 items-start justify-center px-5 z-10">
-          <h1 className="text-6xl text-zinc-200 font-mono font-bold line-clamp-2">
-            {anime ? anime.title?.english : defaultAnime.title?.english}
-          </h1>
-          <div className="inline-flex gap-x-2">
-            <span className="px-2 bg-zinc-500 font-bold rounded-sm text-zinc-800 uppercase text-[8px] text-xs cursor-default">
-              {anime ? anime.status : defaultAnime.status}
-            </span>
-            <span className="px-2 bg-zinc-500 font-bold rounded-sm text-zinc-800 uppercase text-[8px] text-xs cursor-default">
-              {anime ? anime.type : defaultAnime.type}
-            </span>
-            <span className="px-2 bg-zinc-500 font-bold rounded-sm text-zinc-800 uppercase text-[8px] text-xs cursor-default">
-              EPS {anime ? anime.totalEpisodes : defaultAnime.totalEpisodes}
-            </span>
-          </div>
-          <p className="text-zinc-400 line-clamp-4 text-justify">
-            {removeTags(anime ? anime.description : defaultAnime.description)}
-          </p>
-          <Link
-            to={`/watch/${anime ? anime.id : defaultAnime.id}`}
-            className="bg-orange-400/90 py-3 px-10 uppercase text-2xl font-mono font-bold rounded-md text-gray-800 flex items-center justify-center gap-x-3 hover:bg-orange-400"
-          >
-            <FaPlay />
-            Play Now
-          </Link>
-        </div>
-        <div className="col-span-full lg:col-span-2 z-10">
-          <div className="w-full h-full flex items-center justify-center p-5 relative">
-            <Swiper
-              effect={"cards"}
-              autoplay={{
-                delay: 5000,
-                disableOnInteraction: false,
-              }}
-              pagination={{
-                clickable: true,
-              }}
-              modules={[Autoplay, EffectCards, Pagination]}
-              onSlideChange={handleSlideChange}
-              className="mySwiper w-[230px] lg:w-[320px] h-full"
-            >
-              {data.map((anime, index) => {
-                return (
-                  <SwiperSlide
-                    key={index}
-                    onClick={() => navigate(anime.id)}
-                    className="flex items-center justify-center rounded-md text-lg font-bold text-white brightness-75"
-                  >
-                    <img
-                      src={anime.image}
-                      alt={anime.id}
-                      className="w-full h-full"
-                    />
-                  </SwiperSlide>
-                );
-              })}
-            </Swiper>
-          </div>
-        </div>
-        <img
-          src={anime ? anime.cover : defaultAnime.cover}
-          alt={anime ? anime.id : defaultAnime.id}
-          className="absolute hidden lg:block w-full h-full top-0 left-0 bg-cover opacity-[15%] z-0"
-        />
+  if (isError) {
+    return (
+      <div className="h-full w-full flex items-center justify-center bg-zinc-900 text-zinc-400">
+        Could not load popular anime.
       </div>
-    </>
+    );
+  }
+
+  return (
+    <Swiper
+      modules={[Autoplay, EffectFade, Pagination]}
+      effect="fade"
+      fadeEffect={{ crossFade: true }}
+      loop
+      onSwiper={setSwiper}
+      onRealIndexChange={({ realIndex }) => setActiveIndex(realIndex)}
+      autoplay={
+        prefersReducedMotion
+          ? false
+          : {
+              delay: 7000,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }
+      }
+      pagination={{ clickable: true }}
+      style={{
+        "--swiper-pagination-color": "#fb923c",
+        "--swiper-pagination-bullet-inactive-color": "#fff",
+      }}
+      className="h-full w-full lg:[&_.swiper-pagination]:hidden"
+    >
+      {data.map((anime) => (
+        <SwiperSlide key={anime.id}>
+          {({ isActive }) => <Slide anime={anime} isActive={isActive} />}
+        </SwiperSlide>
+      ))}
+      {/* poster thumbnails, small screens get the dots instead */}
+      <div
+        slot="container-end"
+        className="pointer-events-none absolute inset-x-0 bottom-20 z-10 mx-auto hidden max-w-[1348px] justify-end gap-3 px-6 lg:flex"
+      >
+        {data.map((anime, index) => (
+          <button
+            key={anime.id}
+            type="button"
+            onClick={() => swiper.slideToLoop(index)}
+            aria-label={`Show ${titleOf(anime)}`}
+            aria-current={index === activeIndex}
+            className={cn(
+              "pointer-events-auto h-24 w-[74px] overflow-hidden rounded-2xl border-2 border-transparent opacity-70 transition hover:opacity-100",
+              index === activeIndex && "scale-105 border-amber-400 opacity-100",
+            )}
+          >
+            <img
+              src={anime.image}
+              alt=""
+              className="h-full w-full object-cover"
+            />
+          </button>
+        ))}
+      </div>
+    </Swiper>
+  );
+};
+
+const Slide = ({ anime, isActive }) => {
+  const meta = [
+    anime.type,
+    anime.releaseDate,
+    anime.totalEpisodes > 1 && `${anime.totalEpisodes} eps`,
+  ].filter(Boolean);
+
+  return (
+    <div
+      inert={isActive ? undefined : ""}
+      className="relative h-full w-full bg-zinc-950"
+    >
+      {/* wide banner on large screens, poster on small ones */}
+      <picture>
+        <source
+          media="(min-width: 768px)"
+          srcSet={anime.cover ?? anime.image}
+        />
+        <img
+          src={anime.image}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-top md:object-center"
+        />
+      </picture>
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-transparent md:via-zinc-950/20" />
+      <div className="absolute inset-0 hidden bg-gradient-to-r from-zinc-950 via-zinc-950/60 to-transparent md:block" />
+
+      <div className="relative mx-auto flex h-full max-w-[1348px] items-end px-4 pb-12 md:items-center md:pb-0 lg:px-6">
+        <div className="max-w-xl">
+          <h2 className="pb-1 text-3xl font-extrabold leading-tight tracking-tight text-white line-clamp-3 lg:text-5xl lg:leading-[1.15]">
+            {titleOf(anime)}
+          </h2>
+          <ul className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-zinc-300">
+            {anime.rating && (
+              <li className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3.5 py-1.5 font-semibold text-white">
+                <FaStar aria-label="Rating" />
+                {(anime.rating / 10).toFixed(1)}
+              </li>
+            )}
+            {meta.map((item) => (
+              <li key={item} className="rounded-full bg-white/20 px-3.5 py-1.5">
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 hidden max-w-lg text-sm leading-6 text-zinc-300 md:line-clamp-3">
+            {removeTags(anime.description)}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to={`/watch/${anime.id}`}
+              className="rounded-full bg-white px-6 py-3 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-200"
+            >
+              Watch now
+            </Link>
+            <AddToListButton anime={anime} />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };

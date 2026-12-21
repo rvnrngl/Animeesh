@@ -2,23 +2,22 @@ import React, { useEffect, useRef, useState } from "react";
 import { Search } from "../components/Search";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Cards } from "../components/Cards";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useMemo } from "react";
 import { PaginateButtons } from "@/components/PaginateButtons";
 import { fetchSearch } from "@/api/apiRequests";
 
 export const SearchAnime = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const queryParams = useMemo(
     () => new URLSearchParams(location.search),
-    [location.search]
+    [location.search],
   );
   const query = queryParams.get("keyword") || "";
   const page = parseInt(queryParams.get("page"));
   const [searchedAnime, setSearchedAnime] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [prevDisabled, setPrevDisabled] = useState(true);
-  const [nextDisabled, setNextDisabled] = useState(false);
   const [pagination, setPagination] = useState({
     currentPage: 0,
     hasNextPage: true,
@@ -31,11 +30,6 @@ export const SearchAnime = () => {
       getSearchedAnime(page, 20, "next");
     }
   }, [query, page]);
-
-  useEffect(() => {
-    setNextDisabled(pagination.hasNextPage ? false : true);
-    setPrevDisabled(pagination.currentPage > 1 ? false : true);
-  }, [pagination.hasNextPage, pagination.currentPage]);
 
   const getSearchedAnime = async (pageNumber, itemsPerPage, action) => {
     setIsLoading(true);
@@ -65,7 +59,7 @@ export const SearchAnime = () => {
       <div className="w-full h-full pt-5 px-4 flex flex-col gap-6 lg:gap-10 justify-center items-center">
         {/* search container */}
         <div className="lg:hidden w-full px-4">
-          <Search />
+          <Search autoFocus />
         </div>
         <div className="w-full flex justify-center items-center font-semibold lg:font-bold dark:text-zinc-300 px-4 lg:mt-4">
           {query === " " ? (
@@ -98,7 +92,7 @@ export const SearchAnime = () => {
 
         {/* items */}
         <div className="w-full flex flex-col gap-5 lg:gap-10 lg:px-2">
-          <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 lg:gap-4">
+          <div className="w-full grid grid-cols-2 sm:grid-cols-3 md:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-3 lg:gap-4">
             {isLoading && query !== " " ? (
               Array.from({ length: 12 }, (_, index) => {
                 return (
@@ -130,9 +124,11 @@ export const SearchAnime = () => {
             <PaginateButtons
               page={pagination.currentPage}
               hasNextPage={pagination.hasNextPage}
-              next={nextDisabled}
-              prev={prevDisabled}
-              route={`/search?keyword=${encodeURIComponent(query)}&`}
+              onChange={(next) =>
+                navigate(
+                  `/search?keyword=${encodeURIComponent(query)}&page=${next}`,
+                )
+              }
             />
           ) : (
             ""

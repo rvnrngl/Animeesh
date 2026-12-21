@@ -1,136 +1,111 @@
+import { useState } from "react";
 import { FaHeart, FaStar } from "react-icons/fa";
-import { Container } from "./Container";
-import { Text } from "./Typography/Text";
+import { Link } from "react-router-dom";
+
+import { cn } from "@/lib/utils";
 import { removeTags } from "@/utils/removeTags";
 
+const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
+
 export const AnimeDetail = ({ details }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const title = details.title.english ?? details.title.userPreferred;
+  const description = removeTags(details.description);
+
+  const facts = [
+    ["Type", details.type],
+    ["Episodes", details.totalEpisodes],
+    ["Latest episode", details.status === "Ongoing" && details.currentEpisode],
+    ["Duration", details.duration && `${details.duration} min`],
+    ["Season", details.season?.toLowerCase()],
+    ["Year", details.releaseDate],
+    [
+      "Country",
+      details.countryOfOrigin && countryNames.of(details.countryOfOrigin),
+    ],
+    ["Studio", details.studios.join(", ")],
+  ].filter(([, value]) => value);
+
   return (
-    <Container
-      styles={
-        "w-full flex flex-col items-center md:items-start md:flex-row gap-3 p-2 md:p-5"
-      }
-    >
-      <div className="w-full max-w-[100px] md:max-w-[180px] lg:max-w-[200px] flex-shrink">
-        <img
-          src={details.image}
-          alt={
-            details.title.english ? details.title.english : details.title.native
-          }
-          className="w-full"
-        />
-      </div>
-      <div className="flex-grow">
-        <div className="flex flex-col gap-3">
-          <h1 className="text-base sm:text-xl md:text-2xl lg:text-3xl text-zinc-300 line-clamp-1">
-            {details.title.english
-              ? details.title.english
-              : details.title.native}
+    <section className="flex items-start gap-4 lg:gap-6">
+      <img
+        src={details.image}
+        alt=""
+        className="w-24 sm:w-36 lg:w-44 flex-shrink-0 rounded-md"
+      />
+      <div className="flex-grow min-w-0 space-y-3 text-zinc-300">
+        <div>
+          <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-zinc-100">
+            {title}
           </h1>
-          <p className="text-xs lg:text-sm italic text-zinc-400 line-clamp-1">
-            {details.synonyms.length > 0 && details.synonyms.join(", ")}
+          <p className="text-xs lg:text-sm text-zinc-400 line-clamp-1">
+            {details.synonyms.join(", ")}
           </p>
-          <div className="inline-flex gap-x-2">
-            <span className="px-1 bg-zinc-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default">
-              {details.status}
-            </span>
-            <span className="px-1 bg-zinc-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default">
-              {details.isAdult ? "NC-17" : "PG-13"}
-            </span>
-            <span className="px-1 bg-zinc-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default">
-              {details.subOrDub}
-            </span>
-            <span className="px-1 bg-rose-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default gap-x-1 inline-flex items-center">
-              <FaHeart className="text-rose-600" />
-              {details.popularity}
-            </span>
-            <span className="px-1 bg-amber-400/80 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default gap-x-1 inline-flex items-center">
-              <FaStar className="text-amber-600/80" />
-              {details.rating}
-            </span>
-          </div>
-          <p className="text-xs lg:text-sm text-zinc-400 text-justify line-clamp-4">
-            {removeTags(details.description)}
-          </p>
-          <div className="grid grid-cols-2 items-start justify-start gap-x-5 text-xs lg:text-sm text-zinc-400 uppercase">
-            <div className="col-span-1 flex flex-col">
-              <p className="inline-flex items-center gap-x-1">
-                <span>Type: </span>
-                <span className="text-orange-400">
-                  {details.type ? details.type : "?"}
-                </span>
-              </p>
-              <p className="inline-flex items-center gap-x-1">
-                <span>Country: </span>
-                <span className="text-orange-400">
-                  {details.countryOfOrigin ? details.countryOfOrigin : "?"}
-                </span>
-              </p>
-              <p className="inline-flex items-center gap-x-1">
-                <span>Season: </span>
-                <span className="text-orange-400">
-                  {details.season ? details.season : "?"}
-                </span>
-              </p>
-              <p className="inline-flex items-center gap-x-1">
-                <span>Release Date: </span>
-                <span className="text-orange-400">
-                  {details.releaseDate ? details.releaseDate : "?"}
-                </span>
-              </p>
-              <p className="inline-flex flex-wrap items-center gap-x-1">
-                <span>Genres: </span>
-                {details?.genres.length > 0 ? (
-                  details.genres.map((item, index) => {
-                    return (
-                      <span key={item} className="text-orange-400">
-                        {item}
-                        {index < details.genres.length - 1 && ", "}
-                      </span>
-                    );
-                  })
-                ) : (
-                  <span className="text-orange-400">?</span>
-                )}
-              </p>
-            </div>
-            <div className="col-span-1 flex flex-col">
-              <p className="inline-flex items-center gap-x-1">
-                <span>Duration: </span>
-                <span className="text-orange-400">
-                  {details.duration ? details.duration : "?"}
-                </span>
-              </p>
-              <p className="inline-flex items-center gap-x-1">
-                <span>Current Episode: </span>
-                <span className="text-orange-400">
-                  {details.currentEpisode ? details.currentEpisode : "?"}
-                </span>
-              </p>
-              <p className="inline-flex items-center gap-x-1">
-                <span>Total Episodes: </span>
-                <span className="text-orange-400">
-                  {details.totalEpisodes ? details.totalEpisodes : "?"}
-                </span>
-              </p>
-              <p className="inline-flex flex-wrap items-center gap-x-1">
-                <span>Studios: </span>
-                {details?.studios.length > 0 ? (
-                  details.studios.map((item, index) => {
-                    return (
-                      <span key={item} className="text-orange-400">
-                        {item}
-                        {index < details.studios.length - 1 && ", "}
-                      </span>
-                    );
-                  })
-                ) : (
-                  <span className="text-orange-400">?</span>
-                )}
-              </p>
-            </div>
-          </div>
         </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+          <span className="rounded bg-zinc-800 px-2 py-0.5 font-semibold">
+            {details.status}
+          </span>
+          {details.isAdult && (
+            <span className="rounded bg-rose-500 px-2 py-0.5 font-semibold text-zinc-950">
+              18+
+            </span>
+          )}
+          {details.rating && (
+            <span className="inline-flex items-center gap-1" title="Score">
+              <FaStar className="text-amber-400" />
+              {details.rating}%
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1" title="Popularity">
+            <FaHeart className="text-rose-400" />
+            {details.popularity?.toLocaleString()}
+          </span>
+        </div>
+        <ul className="flex flex-wrap gap-2">
+          {details.genres.map((genre) => (
+            <li key={genre}>
+              <Link
+                to={`/genres?filter=${encodeURIComponent(
+                  JSON.stringify([genre])
+                )}&page=1`}
+                className="block rounded-full border border-zinc-700 px-3 py-1 text-xs hover:border-orange-400 hover:text-orange-400"
+              >
+                {genre}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {description && (
+          <div className="text-sm lg:text-base">
+            <p
+              className={cn(
+                "whitespace-pre-line",
+                !isExpanded && "line-clamp-4"
+              )}
+            >
+              {description}
+            </p>
+            {description.length > 250 && (
+              <button
+                onClick={() => setIsExpanded(!isExpanded)}
+                aria-expanded={isExpanded}
+                className="mt-1 text-sm font-semibold text-orange-400 hover:underline"
+              >
+                {isExpanded ? "Show less" : "Show more"}
+              </button>
+            )}
+          </div>
+        )}
+        <dl className="grid grid-cols-2 xl:grid-cols-4 gap-3 text-sm">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-zinc-400">{label}</dt>
+              <dd className="first-letter:uppercase">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
-    </Container>
+    </section>
   );
 };

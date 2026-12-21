@@ -1,23 +1,15 @@
 import React from "react";
 import { BiChevronsLeft, BiChevronsRight } from "react-icons/bi";
-import { useNavigate } from "react-router-dom";
 
-export const PaginateButtons = ({ page, hasNextPage, next, prev, route }) => {
-  const navigate = useNavigate();
-
-  const handlePageChange = (action) => {
-    if (action === "next" && hasNextPage) {
-      navigate(route + `page=${page + 1}`);
-    } else if (action === "prev" && page > 1) {
-      navigate(route + `page=${page - 1}`);
-    }
-  };
+export const PaginateButtons = ({ page, hasNextPage, onChange }) => {
+  const prev = page <= 1; // disabled
+  const next = !hasNextPage; // disabled
 
   return (
     <div className="w-full flex items-center justify-center gap-4 md:gap-8">
       <button
         disabled={prev}
-        onClick={() => handlePageChange("prev")}
+        onClick={() => onChange(page - 1)}
         className="relative p-2 px-4 text-xs dark:bg-zinc-800 border-b-4 group border-b-orange-400 rounded-none overflow-hidden 
         uppercase flex items-center gap-1 shadow-lg disabled:text-gray-500 disabled:cursor-not-allowed
       disabled:dark:bg-zinc-800/50 disabled:border-zinc-400 disabled:dark:border-zinc-500 enabled:hover:animate-pulse"
@@ -35,7 +27,7 @@ export const PaginateButtons = ({ page, hasNextPage, next, prev, route }) => {
       </div>
       <button
         disabled={next}
-        onClick={() => handlePageChange("next")}
+        onClick={() => onChange(page + 1)}
         className="relative p-2 px-4 text-xs dark:bg-zinc-800 border-b-4 group border-b-orange-400 rounded-none overflow-hidden 
         uppercase flex items-center gap-1 shadow-lg disabled:text-gray-500 disabled:cursor-not-allowed
       disabled:dark:bg-zinc-800/50 disabled:border-zinc-400 disabled:dark:border-zinc-500 enabled:hover:animate-pulse"

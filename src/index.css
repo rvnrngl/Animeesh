@@ -74,3 +74,12 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* round arrow buttons on card sliders, touch screens swipe instead */
+.slider .swiper-button-prev,
+.slider .swiper-button-next {
+  @apply hidden h-10 w-10 rounded-full bg-orange-400 shadow-lg lg:flex;
+}
+.slider .swiper-button-disabled {
+  @apply lg:hidden;
+}

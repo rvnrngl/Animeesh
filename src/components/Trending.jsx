@@ -1,50 +1,31 @@
-import React, { useEffect, useState } from "react";
-import { META } from "@consumet/extensions";
+import { useQuery } from "@tanstack/react-query";
 
+import { fetchTrending } from "@/api/apiRequests";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Slider } from "./Slider";
 
-import { Skeleton } from "@/components/ui/skeleton";
-import { fetchTrending } from "@/api/apiRequests";
-
 export const Trending = () => {
-  const anilist = new META.Anilist();
+  const { isPending, isError, data } = useQuery({
+    queryKey: ["trending"],
+    queryFn: fetchTrending,
+  });
 
-  const [trendingAnime, setTrendingAnime] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  if (isPending) {
+    return (
+      <div className="flex gap-4 overflow-hidden">
+        {Array.from({ length: 12 }, (_, index) => (
+          <Skeleton
+            key={index}
+            className="aspect-[2/3] w-32 flex-shrink-0 bg-zinc-800 sm:w-36 lg:w-44"
+          />
+        ))}
+      </div>
+    );
+  }
 
-  const getTrendingAnime = async () => {
-    setIsLoading(true);
-    try {
-      const data = await fetchTrending();
-      setTrendingAnime(data.results);
-    } catch (error) {
-      console.error("Error fetching trending anime:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  if (isError) {
+    return <p className="text-zinc-400">Could not load trending anime.</p>;
+  }
 
-  useEffect(() => {
-    getTrendingAnime();
-  }, []);
-
-  return (
-    <>
-      {isLoading === true ? (
-        <div
-          className="w-full h-[180px] xs:h-[240px] lg:h-[260px] xl:h-[300px] 
-        grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2"
-        >
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800"></Skeleton>
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800"></Skeleton>
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800 hidden sm:block"></Skeleton>
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800 hidden md:block "></Skeleton>
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800 hidden lg:block "></Skeleton>
-          <Skeleton className="w-full relative bg-zinc-200 dark:bg-zinc-800 hidden xl:block "></Skeleton>
-        </div>
-      ) : (
-        <Slider animeList={trendingAnime} type={"home"} />
-      )}
-    </>
-  );
+  return <Slider animeList={data.results} type="home" />;
 };
