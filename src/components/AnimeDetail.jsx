@@ -36,9 +36,6 @@ export const AnimeDetail = ({ details }) => {
             <span className="px-1 bg-zinc-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default">
               {details.isAdult ? "NC-17" : "PG-13"}
             </span>
-            <span className="px-1 bg-zinc-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default">
-              {details.subOrDub}
-            </span>
             <span className="px-1 bg-rose-400 font-bold text-zinc-700 uppercase text-[8px] text-xs cursor-default gap-x-1 inline-flex items-center">
               <FaHeart className="text-rose-600" />
               {details.popularity}

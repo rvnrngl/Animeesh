@@ -5,7 +5,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BiChevronsLeft, BiChevronsRight } from "react-icons/bi";
 import { useNavigate, useParams } from "react-router-dom";
 import { fetchRecent } from "@/api/apiRequests";
-import { getRecentAnimeList } from "@/api/requestList";
 
 export const RecentAnime = () => {
   const [recentAnime, setRecentAnime] = useState([]);
@@ -25,8 +24,7 @@ export const RecentAnime = () => {
 
   useEffect(() => {
     const pageNumber = parseInt(page.id);
-    getRecentAnime("gogoanime", pageNumber, 30, "next");
-    getRecentAnimeList();
+    getRecentAnime(pageNumber, 30, "next");
   }, [page]);
 
   useEffect(() => {
@@ -34,10 +32,10 @@ export const RecentAnime = () => {
     setPrevDisabled(pagination.currentPage > 1 ? false : true);
   }, [pagination.hasNextPage, pagination.currentPage]);
 
-  const getRecentAnime = async (provider, pageNumber, itemsPerPage, action) => {
+  const getRecentAnime = async (pageNumber, itemsPerPage, action) => {
     setIsLoading(true);
     try {
-      const data = await fetchRecent(provider, pageNumber, itemsPerPage);
+      const data = await fetchRecent(pageNumber, itemsPerPage);
       setRecentAnime(data.results);
       if (action === "next") {
         setPagination({

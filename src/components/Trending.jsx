@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { META } from "@consumet/extensions";
 
 import { Slider } from "./Slider";
 
@@ -7,8 +6,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchTrending } from "@/api/apiRequests";
 
 export const Trending = () => {
-  const anilist = new META.Anilist();
-
   const [trendingAnime, setTrendingAnime] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 

@@ -1,5 +1,4 @@
 import { FaPlay } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
 import { AiFillLike, AiFillStar } from "react-icons/ai";
 import { PiTelevisionBold } from "react-icons/pi";
 import {
@@ -7,19 +6,10 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { NotFound } from "./NotFound";
+import { useNavigationById } from "@/hooks/UseNavigationById";
 
 export const Cards = ({ animeList, isRecent }) => {
-  const navigate = useNavigate();
-
-  const handleNavigationWithRecent = (id) => {
-    if (!id) {
-      return <NotFound />;
-    }
-
-    navigate(`/watch/${id}`, { state: { isIdRecent: isRecent } });
-    window.scrollTo({ top: 0 });
-  };
+  const navigate = useNavigationById();
 
   return (
     <>
@@ -34,10 +24,10 @@ export const Cards = ({ animeList, isRecent }) => {
                       anime.status === "Completed" ||
                       anime.status === "Ongoing"
                     ) {
-                      handleNavigationWithRecent(anime.id);
+                      navigate(anime.id);
                     }
                   } else {
-                    handleNavigationWithRecent(anime.id);
+                    navigate(anime.id);
                   }
                 }}
                 className={`flex flex-col items-center text-sm lg:text-base rounded-sm overflow-hidden group ${
@@ -84,7 +74,7 @@ export const Cards = ({ animeList, isRecent }) => {
                       <span>
                         {anime.status === "Completed" ||
                         anime.status === "Ongoing"
-                          ? `EPS: ${anime.totalEpisodes}`
+                          ? `EPS: ${anime.totalEpisodes ?? "?"}`
                           : anime.status}
                       </span>
                     )}
@@ -156,11 +146,11 @@ export const Cards = ({ animeList, isRecent }) => {
                       </span>
                     </div>
                     <button
-                      onClick={() => handleNavigation(anime)}
+                      onClick={() => navigate(anime.id)}
                       className={`py-2 rounded-full font-semibold flex justify-center items-center gap-2 bg-orange-400/90 text-gray-800 hover:bg-orange-400 ease-in-out duration-200`}
                     >
                       <PiTelevisionBold size={20} />
-                      <span>WATCH NOW</span>
+                      <span>DETAILS</span>
                     </button>
                   </div>
                 </div>
@@ -244,7 +234,7 @@ export const Cards = ({ animeList, isRecent }) => {
                           anime.status === "Completed" ||
                           anime.status === "Ongoing"
                         ) {
-                          handleNavigation(anime);
+                          navigate(anime.id);
                         }
                       }}
                       className={`py-2 rounded-full font-semibold flex justify-center items-center gap-2 ${
@@ -255,7 +245,7 @@ export const Cards = ({ animeList, isRecent }) => {
                       }`}
                     >
                       <PiTelevisionBold size={20} />
-                      <span>WATCH NOW</span>
+                      <span>DETAILS</span>
                     </button>
                   </div>
                 </div>

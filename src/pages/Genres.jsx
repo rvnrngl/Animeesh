@@ -7,6 +7,16 @@ import { useMemo } from "react";
 import { PaginateButtons } from "@/components/PaginateButtons";
 import { fetchAdvancedSearch } from "@/api/apiRequests";
 
+// the filter comes from the URL, so it can be missing or malformed
+const parseGenres = (filter) => {
+  try {
+    const genres = JSON.parse(filter);
+    return Array.isArray(genres) ? genres : [];
+  } catch {
+    return [];
+  }
+};
+
 export const Genres = () => {
   const location = useLocation();
   const genreParams = useMemo(
@@ -14,8 +24,8 @@ export const Genres = () => {
     [location.search]
   );
   const queryGenre = genreParams.get("filter") || "";
-  const encodedGenres = JSON.parse(decodeURIComponent(queryGenre)); // convert to array
-  const page = genreParams.get("page");
+  const encodedGenres = parseGenres(queryGenre);
+  const page = parseInt(genreParams.get("page")) || 1;
   const [animeList, setAnimeList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [prevDisabled, setPrevDisabled] = useState(true);
@@ -28,9 +38,13 @@ export const Genres = () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 
   useEffect(() => {
-    if (queryGenre && page) {
-      getAnimeList(page, 30, ["POPULARITY_DESC"], encodedGenres, "next");
-    }
+    getAnimeList(
+      page,
+      30,
+      ["POPULARITY_DESC"],
+      encodedGenres.length > 0 ? encodedGenres : undefined,
+      "next"
+    );
   }, [queryGenre, page]);
 
   useEffect(() => {
@@ -91,7 +105,7 @@ export const Genres = () => {
         ) : (
           <div className="w-full flex flex-col gap-1 justify-between items-center px-4 lg:mt-4">
             <span className="text-center text-xs xs:text-base sm:text-lg md:text-xl lg:text-2xl font-semibold lg:font-bold">
-              Genre:{" "}
+              Genre: {encodedGenres.length < 1 && "All"}
               {encodedGenres.map((genre, index) => (
                 <span key={index}>
                   {genre}

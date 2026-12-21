@@ -10,12 +10,12 @@ import "swiper/css/effect-cards";
 import { Autoplay, EffectCards, Pagination } from "swiper/modules";
 
 import { useQuery } from "@tanstack/react-query";
-import { getTopAnimeList } from "@/api/requestList";
+import { fetchTopAnime } from "@/api/apiRequests";
 import { useNavigationById } from "@/hooks/UseNavigationById";
 import { CarouselLoader } from "@/Loaders/CarouselLoader";
 import { removeTags } from "@/utils/removeTags";
 import { Link } from "react-router-dom";
-import { FaPlay } from "react-icons/fa";
+import { FaInfoCircle } from "react-icons/fa";
 
 export const Carousel = () => {
   const navigate = useNavigationById();
@@ -24,7 +24,7 @@ export const Carousel = () => {
   const { isPending, isError, data } = useQuery({
     queryKey: ["top-anime"],
     queryFn: async () => {
-      const res = await getTopAnimeList(1, 10);
+      const res = await fetchTopAnime(1, 10);
       return res.results;
     },
   });
@@ -38,6 +38,14 @@ export const Carousel = () => {
 
   if (isPending) {
     return <CarouselLoader />;
+  }
+
+  if (isError) {
+    return (
+      <div className="h-full w-full flex items-center justify-center rounded-sm bg-zinc-900 text-zinc-400">
+        Could not load popular anime.
+      </div>
+    );
   }
 
   return (
@@ -65,8 +73,8 @@ export const Carousel = () => {
             to={`/watch/${anime ? anime.id : defaultAnime.id}`}
             className="bg-orange-400/90 py-3 px-10 uppercase text-2xl font-mono font-bold rounded-md text-gray-800 flex items-center justify-center gap-x-3 hover:bg-orange-400"
           >
-            <FaPlay />
-            Play Now
+            <FaInfoCircle />
+            Details
           </Link>
         </div>
         <div className="col-span-full lg:col-span-2 z-10">
