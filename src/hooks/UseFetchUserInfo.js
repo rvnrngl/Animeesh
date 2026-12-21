@@ -1,26 +1,20 @@
-import React, { useEffect } from "react";
-import axios from "axios";
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
 import { userService } from "@/services/userService";
 
+// the logged-in user: { username, joinDate, watchList }
 export const UseFetchUserInfo = () => {
   const userID = window.localStorage.getItem("userID");
-  const [userInfo, setUserInfo] = useState({});
 
-  useEffect(() => {
-    const getUserInfo = async () => {
-      try {
-        const response = await userService.get(`/user/${userID}`);
-        setUserInfo(response.data);
-      } catch (error) {
-        console.error("Error fetching user info:", error);
+  return useQuery({
+    queryKey: ["user", userID],
+    queryFn: async () => {
+      const { data } = await userService.get(`/user/${userID}`);
+      if (!data?.username) {
+        throw new Error(data?.message ?? "Could not load your account.");
       }
-    };
-
-    if (userID) {
-      getUserInfo();
-    }
-  }, [userID]);
-
-  return userInfo;
+      return data;
+    },
+    enabled: Boolean(userID),
+  });
 };

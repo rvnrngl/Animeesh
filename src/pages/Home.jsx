@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { MdNavigateNext } from "react-icons/md";
 import { Link } from "react-router-dom";
 
@@ -7,7 +6,7 @@ import { Carousel } from "@/components/Carousel";
 import { HomeSidebar } from "@/components/HomeSidebar";
 import { Trending } from "@/components/Trending";
 import { UserWatchListAll } from "@/components/UserWatchListAll";
-import { getWatchlist } from "@/features/getWatchlist";
+import { UseFetchUserInfo } from "@/hooks/UseFetchUserInfo";
 
 const SectionHeader = ({ title, to }) => (
   <div className="mb-4 flex items-center justify-between">
@@ -23,13 +22,8 @@ const SectionHeader = ({ title, to }) => (
 );
 
 export const Home = () => {
-  const userID = window.localStorage.getItem("userID");
-  const { data } = useQuery({
-    queryKey: ["watch-list", userID],
-    queryFn: getWatchlist,
-    enabled: Boolean(userID),
-  });
-  const watchList = userID ? data?.watchList : undefined;
+  const { data: user } = UseFetchUserInfo();
+  const watchList = user?.watchList;
 
   return (
     <div className="w-screen min-h-screen bg-zinc-950">

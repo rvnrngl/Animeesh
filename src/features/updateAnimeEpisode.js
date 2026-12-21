@@ -1,14 +1,12 @@
-import axios from "axios";
+import { userService } from "@/services/userService";
 
 export const updateAnimeEpisode = async (
   userID,
   animeID,
-  currentEpisodeNumber
+  currentEpisodeNumber,
 ) => {
-  const url = import.meta.env.VITE_API;
-
   try {
-    const { data } = await axios.put(`${url}/watch-list/update`, {
+    const { data } = await userService.put("/watch-list/update", {
       userID,
       animeID,
       currentEpisodeNumber,

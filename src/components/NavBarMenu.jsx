@@ -1,60 +1,48 @@
-import React from "react";
-import { BiSolidUser, BiLogOut } from "react-icons/bi";
-import { BsFillBookmarkFill } from "react-icons/bs";
-import { NavBarMenuButton } from "./NavBarMenuButton";
-import { useCookies } from "react-cookie";
-import { useNavigate } from "react-router-dom";
+import { FaBookmark, FaSignOutAlt, FaUser } from "react-icons/fa";
+import { Link } from "react-router-dom";
 
-export const NavBarMenu = ({ isOpen, setIsOpen }) => {
-  const [_, setCookie, removeCookie] = useCookies(["access-token"]);
-  const navigate = useNavigate();
+import { useLogOut } from "@/hooks/useLogOut";
+import { UserAvatar } from "./UserAvatar";
 
-  const navigateToProfile = () => {
-    navigate("/user/profile");
-    setIsOpen(false);
-  };
+const ITEM =
+  "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors";
 
-  const navigateToWatchList = () => {
-    navigate("/user/watch-list");
-    setIsOpen(false);
-  };
-
-  const handleLogOut = () => {
-    removeCookie("access-token", { path: "/" });
-    window.localStorage.removeItem("userID");
-    window.localStorage.removeItem("userName");
-    navigate("/");
-  };
+// native popover: the browser closes it on Escape or a click outside
+export const NavBarMenu = ({ username }) => {
+  const logOut = useLogOut();
 
   return (
     <div
-      className={`absolute top-0 right-4 lg:right-6 transform translate-y-[60px] lg:translate-y-[69px] py-2 border transition-all duration-300 ease-in-out border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg rounded-md ${
-        isOpen ? "opacity-100" : "opacity-0"
-      }`}
+      id="account-menu"
+      popover="auto"
+      onClick={(event) => event.currentTarget.hidePopover()}
+      className="inset-auto right-4 top-16 m-0 w-60 rounded-2xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-200 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 lg:right-6 lg:top-[72px]"
     >
-      <div className="w-full h-full relative overflow-hidden">
-        <div
-          className={`w-full h-full grid grid-cols-1 text-sm transition-all duration-300 ease-in-out text-gray-900 dark:text-gray-200 ${
-            isOpen ? "translate-y-0" : "-translate-y-[100%]"
-          }`}
-        >
-          {isOpen ? (
-            <>
-              <NavBarMenuButton onClick={navigateToProfile} title="Profile">
-                <BiSolidUser size={20} />
-              </NavBarMenuButton>
-              <NavBarMenuButton onClick={navigateToWatchList} title="Watchlist">
-                <BsFillBookmarkFill size={15} />
-              </NavBarMenuButton>
-              <NavBarMenuButton onClick={handleLogOut} title="Logout">
-                <BiLogOut size={20} />
-              </NavBarMenuButton>
-            </>
-          ) : (
-            ""
-          )}
+      <div className="mb-2 flex items-center gap-3 border-b border-zinc-800 px-3 pb-3 pt-2">
+        <UserAvatar username={username} className="h-9 w-9" />
+        <div className="min-w-0">
+          <p className="text-xs text-zinc-400">Signed in as</p>
+          <p className="truncate font-semibold text-zinc-100">
+            {username ?? "…"}
+          </p>
         </div>
       </div>
+      <Link to="/user/profile" className={`${ITEM} hover:bg-zinc-800`}>
+        <FaUser className="text-zinc-400" />
+        Profile
+      </Link>
+      <Link to="/user/watch-list" className={`${ITEM} hover:bg-zinc-800`}>
+        <FaBookmark className="text-zinc-400" />
+        Watchlist
+      </Link>
+      <button
+        type="button"
+        onClick={logOut}
+        className={`${ITEM} text-red-300 hover:bg-red-500/10`}
+      >
+        <FaSignOutAlt />
+        Log out
+      </button>
     </div>
   );
 };

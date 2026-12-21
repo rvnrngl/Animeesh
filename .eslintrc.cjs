@@ -12,6 +12,8 @@ module.exports = {
   settings: { react: { version: '18.2' } },
   plugins: ['react-refresh'],
   rules: {
+    // this plugin version does not know the popover attributes yet
+    'react/no-unknown-property': ['error', { ignore: ['popover', 'popovertarget'] }],
     'react-refresh/only-export-components': [
       'warn',
       { allowConstantExport: true },

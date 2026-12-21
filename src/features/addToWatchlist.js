@@ -1,19 +1,15 @@
-import axios from "axios";
+import { userService } from "@/services/userService";
+import { checkMessage } from "@/utils/checkMessage";
 
-export const addToWatchlist = async (anime) => {
-  const userID = window.localStorage.getItem("userID");
-  const { id, title, image } = anime;
-  const url = import.meta.env.VITE_API;
-  const animeTitle =
-    title.english === null ? title.userPreferred : title.english;
-
-  const { data } = await axios.put(`${url}/watch-list/add`, {
-    userID,
+export const addToWatchlist = async ({ id, title, image }) => {
+  const { data } = await userService.put("/watch-list/add", {
+    userID: window.localStorage.getItem("userID"),
     animeID: id,
-    title: animeTitle,
-    image: image,
+    title: title.english ?? title.userPreferred,
+    image,
     currentEpisodeNumber: 1,
   });
 
-  return data.message;
+  // the server refuses more than 10 anime
+  return checkMessage(data, /added|already/i);
 };
