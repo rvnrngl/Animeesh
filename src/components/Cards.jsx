@@ -1,4 +1,5 @@
 import { FaPlay } from "react-icons/fa";
+import { Link } from "react-router-dom";
 import { AiFillLike, AiFillStar } from "react-icons/ai";
 import { PiTelevisionBold } from "react-icons/pi";
 import {
@@ -17,31 +18,14 @@ export const Cards = ({ animeList, isRecent }) => {
         return (
           <HoverCard key={index} openDelay={600} closeDelay={100}>
             <HoverCardTrigger asChild>
-              <div
-                onClick={() => {
-                  if (isRecent) {
-                    if (
-                      anime.status === "Completed" ||
-                      anime.status === "Ongoing"
-                    ) {
-                      navigate(anime.id);
-                    }
-                  } else {
-                    navigate(anime.id);
-                  }
-                }}
-                className={`flex flex-col items-center text-sm lg:text-base rounded-sm overflow-hidden group ${
-                  isRecent
-                    ? "cursor-pointer"
-                    : anime.status === "Completed" || anime.status === "Ongoing"
-                    ? " cursor-pointer"
-                    : " cursor-not-allowed"
-                }`}
+              <Link
+                to={`/watch/${anime.id}`}
+                className="flex flex-col items-center text-sm lg:text-base rounded-sm overflow-hidden group"
               >
                 <div className="h-full w-full rounded-sm overflow-hidden relative">
                   <img
                     src={anime.image}
-                    alt={anime.title?.english}
+                    alt=""
                     className="h-full w-full object-cover object-center group-hover:scale-105 ease-in-out duration-300"
                   />
                   {/* hover */}
@@ -80,7 +64,7 @@ export const Cards = ({ animeList, isRecent }) => {
                     )}
                   </div>
                 </div>
-              </div>
+              </Link>
             </HoverCardTrigger>
             {isRecent ? (
               <HoverCardContent
@@ -229,20 +213,8 @@ export const Cards = ({ animeList, isRecent }) => {
                       </span>
                     </div>
                     <button
-                      onClick={() => {
-                        if (
-                          anime.status === "Completed" ||
-                          anime.status === "Ongoing"
-                        ) {
-                          navigate(anime.id);
-                        }
-                      }}
-                      className={`py-2 rounded-full font-semibold flex justify-center items-center gap-2 ${
-                        anime.status === "Completed" ||
-                        anime.status === "Ongoing"
-                          ? "bg-orange-400/90 text-gray-800 hover:bg-orange-400 ease-in-out duration-200"
-                          : "bg-zinc-300 dark:bg-zinc-700 cursor-not-allowed"
-                      }`}
+                      onClick={() => navigate(anime.id)}
+                      className={`py-2 rounded-full font-semibold flex justify-center items-center gap-2 bg-orange-400/90 text-gray-800 hover:bg-orange-400 ease-in-out duration-200`}
                     >
                       <PiTelevisionBold size={20} />
                       <span>DETAILS</span>

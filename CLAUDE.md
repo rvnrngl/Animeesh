@@ -2,7 +2,7 @@
 
 Animeesh: a React single-page anime discovery site (frontend only): browse, search, trailers and links to official streaming services. No TypeScript.
 
-It does not play episodes. The old Consumet/Gogoanime scraper layer was removed in December 2026 after Consumet was taken down by DMCA; don't reintroduce a scraper.
+Episodes play in-app only when AniList links an official YouTube playlist (embedded); otherwise the watch page shows the trailer. The old Consumet/Gogoanime scraper layer was removed in December 2026 after Consumet was taken down by DMCA; don't reintroduce a scraper.
 
 ## Commands
 - `npm run dev` — Vite dev server
@@ -29,7 +29,7 @@ Only the user/watch-list backend needs these; anime data needs no configuration.
 
 ## Conventions / gotchas
 - Auth state is client-side: `userID`/`userName` in `localStorage`, `access-token` cookie, theme in `localStorage.theme` (dark mode via Tailwind `class`).
-- `watch/:id` (StreamAnime) is a details page: `Trailer` + `StreamingLinks` + `AnimeDetail` + `Recommendation`. The route kept its name so old links and watch-lists work.
+- `watch/:id` (StreamAnime) is a details page: `VideoPlayer` (YouTube playlist, else trailer) + `StreamingLinks` + `AnimeDetail` + `Recommendation`. The route kept its name so old links and watch-lists work.
 - `vercel.json` rewrites every path to `index.html` so deep links work.
 - Named exports for components/pages (`export const X`), `.jsx` for components, `.js` for logic. Import with `@/...`.
 - Tailwind breakpoints are custom (`xs` 400, `sm` 640, `md` 768, `lg` 1024, `xl` 1280).

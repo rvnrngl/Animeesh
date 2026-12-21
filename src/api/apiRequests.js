@@ -41,7 +41,7 @@ const DETAIL_QUERY = `query ($id: Int) {
     duration
     studios(isMain: true) { nodes { name } }
     trailer { id site }
-    externalLinks { id url site type language isDisabled }
+    externalLinks { id url site type language notes icon color isDisabled }
     recommendations(sort: RATING_DESC) { nodes { mediaRecommendation { ${MEDIA_FIELDS} } } }
   }
 }`;
@@ -77,26 +77,37 @@ export const mapAnime = (media) => {
   };
 };
 
-export const mapAnimeDetail = (media) => ({
-  ...mapAnime(media),
-  synonyms: media.synonyms ?? [],
-  isAdult: media.isAdult,
-  countryOfOrigin: media.countryOfOrigin,
-  season: media.season,
-  duration: media.duration,
-  studios: media.studios?.nodes.map((studio) => studio.name) ?? [],
-  trailer: media.trailer,
+const YOUTUBE_PLAYLIST =
+  /^https?:\/\/(?:www\.|m\.)?youtube\.com\/.*[?&]list=([\w-]+)/i;
+
+export const mapAnimeDetail = (media) => {
   // links are community-edited: only keep real web URLs
-  streamingLinks: (media.externalLinks ?? []).filter(
+  const streamingLinks = (media.externalLinks ?? []).filter(
     (link) =>
       link.type === "STREAMING" &&
       !link.isDisabled &&
       /^https?:\/\//i.test(link.url)
-  ),
-  recommendations: (media.recommendations?.nodes ?? [])
-    .filter((node) => node.mediaRecommendation)
-    .map((node) => mapAnime(node.mediaRecommendation)),
-});
+  );
+
+  return {
+    ...mapAnime(media),
+    synonyms: media.synonyms ?? [],
+    isAdult: media.isAdult,
+    countryOfOrigin: media.countryOfOrigin,
+    season: media.season,
+    duration: media.duration,
+    studios: media.studios?.nodes.map((studio) => studio.name) ?? [],
+    trailer: media.trailer,
+    streamingLinks,
+    // official YouTube playlist, playable inside the app
+    playlistId: streamingLinks
+      .map((link) => link.url.match(YOUTUBE_PLAYLIST)?.[1])
+      .find(Boolean),
+    recommendations: (media.recommendations?.nodes ?? [])
+      .filter((node) => node.mediaRecommendation)
+      .map((node) => mapAnime(node.mediaRecommendation)),
+  };
+};
 
 const request = async (query, variables) => {
   const { data } = await apiService.post("", { query, variables });

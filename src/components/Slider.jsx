@@ -1,15 +1,12 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 import "swiper/css/free-mode";
 import "swiper/css/pagination";
-import { NotFound } from "./NotFound";
-import { useNavigationById } from "@/hooks/UseNavigationById";
 
 export const Slider = ({ animeList, type }) => {
-  const navigate = useNavigationById();
   return (
     <>
       <div className="w-full">
@@ -33,20 +30,26 @@ export const Slider = ({ animeList, type }) => {
           className="mySwiper"
         >
           {animeList?.map((anime, index) => {
+            // watch-list items store the id as animeID and the title as text
+            const title =
+              type === "watchList"
+                ? anime.title
+                : anime.title?.english ?? anime.title?.userPreferred;
             return (
               <SwiperSlide
                 key={index}
                 className="h-[180px] xs:h-[240px] lg:h-[260px] xl:h-[300px] rounded-md cursor-pointer"
               >
-                <div
-                  className="h-full relative rounded-bl-md rounded-tr-md"
+                <Link
+                  to={`/watch/${anime.animeID ?? anime.id}`}
+                  draggable={false}
+                  className="block h-full relative rounded-md overflow-hidden"
                   style={{
                     backgroundImage: `url("${anime.image}")`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
                     backgroundRepeat: "no-repeat",
                   }}
-                  onClick={() => navigate(anime.id)}
                 >
                   {/* badge */}
                   <div
@@ -68,20 +71,16 @@ export const Slider = ({ animeList, type }) => {
                       className="h-full w-full -rotate-180 [writing-mode:vertical-lr] text-left pl-2
                       bg-gradient-to-t from-orange-100 to-orange-500/90 bg-clip-text text-transparent uppercase"
                     >
-                      {type === "watchList" ? (
-                        <span className="h-full line-clamp-1">
-                          {anime.title}
-                        </span>
-                      ) : (
-                        <span className="h-full line-clamp-1">
-                          {anime.title?.english === null
-                            ? anime.title?.userPreferred
-                            : anime.title?.english}
-                        </span>
-                      )}
+                      <span className="h-full line-clamp-1">{title}</span>
                     </p>
                   </div>
-                </div>
+                  {/* title on small screens */}
+                  <div className="lg:hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950 to-transparent p-2 pt-8">
+                    <p className="text-sm font-semibold text-zinc-100 line-clamp-2">
+                      {title}
+                    </p>
+                  </div>
+                </Link>
               </SwiperSlide>
             );
           })}

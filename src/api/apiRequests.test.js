@@ -33,5 +33,24 @@ test("detail keeps only usable streaming links and recommendations", () => {
     },
   });
   assert.deepEqual(detail.streamingLinks, [link]);
+  assert.equal(detail.playlistId, undefined);
   assert.deepEqual(detail.recommendations.map((anime) => anime.id), ["5"]);
+});
+
+test("playlistId comes only from YouTube playlist links", () => {
+  const playlistId = (...urls) =>
+    mapAnimeDetail({
+      id: 1,
+      externalLinks: urls.map((url) => ({ type: "STREAMING", url })),
+    }).playlistId;
+
+  assert.equal(
+    playlistId(
+      "https://www.youtube.com/watch?v=abc",
+      "https://youtube.com/playlist?list=PL_a-1&si=x"
+    ),
+    "PL_a-1"
+  );
+  assert.equal(playlistId("https://www.youtube.com/watch?v=a&list=PL2"), "PL2");
+  assert.equal(playlistId("https://evil.test/youtube.com/?list=PL3"), undefined);
 });

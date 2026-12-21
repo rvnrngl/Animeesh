@@ -53,7 +53,8 @@ export const Carousel = () => {
       <div className="h-full w-full grid grid-cols-4 relative overflow-hidden rounded-sm shadow-lg">
         <div className="h-full hidden col-span-2 lg:flex flex-col gap-y-4 items-start justify-center px-5 z-10">
           <h1 className="text-6xl text-zinc-200 font-mono font-bold line-clamp-2">
-            {anime ? anime.title?.english : defaultAnime.title?.english}
+            {(anime ?? defaultAnime).title.english ??
+              (anime ?? defaultAnime).title.userPreferred}
           </h1>
           <div className="inline-flex gap-x-2">
             <span className="px-2 bg-zinc-500 font-bold rounded-sm text-zinc-800 uppercase text-[8px] text-xs cursor-default">
@@ -101,9 +102,12 @@ export const Carousel = () => {
                   >
                     <img
                       src={anime.image}
-                      alt={anime.id}
+                      alt=""
                       className="w-full h-full"
                     />
+                    <p className="lg:hidden absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950 to-transparent px-3 pb-6 pt-12 text-center line-clamp-2">
+                      {anime.title.english ?? anime.title.userPreferred}
+                    </p>
                   </SwiperSlide>
                 );
               })}
