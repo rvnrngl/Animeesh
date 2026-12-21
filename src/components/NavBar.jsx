@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useCookies } from "react-cookie";
 import { CgMenuLeft } from "react-icons/cg";
 import { FaRandom } from "react-icons/fa";
 import { ImSearch } from "react-icons/im";
@@ -18,12 +17,9 @@ const ICON_BUTTON =
 
 export const NavBar = () => {
   const navigate = useNavigate();
-  const [cookies] = useCookies(["access-token"]);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPicking, setIsPicking] = useState(false);
-  const isLoggedIn = Boolean(
-    cookies["access-token"] || window.localStorage.getItem("userID"),
-  );
+  const isLoggedIn = Boolean(window.localStorage.getItem("userID"));
 
   const openRandom = async () => {
     setIsPicking(true);

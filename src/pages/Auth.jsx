@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useCookies } from "react-cookie";
 import { BiLock, BiUser } from "react-icons/bi";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -9,6 +8,7 @@ import { FormButton, FormField, FormMessage } from "@/components/FormField";
 import { Logo } from "@/components/Logo";
 import { logIn, register } from "@/features/account";
 import { cn } from "@/lib/utils";
+import { startSession } from "@/utils/session";
 
 const MODES = [
   { key: "login", label: "Log in" },
@@ -71,7 +71,6 @@ export const Auth = () => {
 };
 
 const AuthForm = ({ isLogin, newUsername, onRegistered }) => {
-  const setCookie = useCookies(["access-token"])[1];
   const navigate = useNavigate();
   const { state } = useLocation();
 
@@ -86,9 +85,7 @@ const AuthForm = ({ isLogin, newUsername, onRegistered }) => {
     onSuccess: (data, values) => {
       if (!isLogin) return onRegistered(values.username);
 
-      setCookie("access-token", data.token, { path: "/" });
-      window.localStorage.setItem("userID", data.userID);
-      window.localStorage.setItem("userName", data.username);
+      startSession(data);
       if (state?.from) navigate(state.from, { replace: true });
       // idx is 0 when the site was opened on this page
       else if (window.history.state?.idx > 0) navigate(-1);
