@@ -1,54 +1,85 @@
-import { UseFetchUserInfo } from "@/hooks/UseFetchUserInfo";
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { FaRegBookmark, FaTrash } from "react-icons/fa";
+import { Link, useOutletContext } from "react-router-dom";
+
+import { removeToWatchlist } from "@/features/removeToWatchlist";
 
 export const UserWatchList = () => {
-  const navigate = useNavigate();
-  const userInfo = UseFetchUserInfo();
-  const { watchList } = userInfo;
+  const { watchList } = useOutletContext();
 
-  const handleNavigation = (id, type) => {
-    window.localStorage.setItem("type", type);
-    if (id) {
-      navigate(`/watch/${id}`);
-    } else {
-      console.log("No id found!");
-    }
-  };
+  if (watchList.length === 0) {
+    return (
+      <div className="flex flex-col items-center rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/50 px-4 py-16 text-center">
+        <span className="rounded-full bg-orange-400/10 p-5 text-3xl text-orange-400">
+          <FaRegBookmark />
+        </span>
+        <h2 className="mt-5 text-xl font-bold text-zinc-100">
+          Your watch list is empty
+        </h2>
+        <p className="mt-1 max-w-sm text-sm text-zinc-400">
+          Open an anime and choose &quot;Add to list&quot; to save it here.
+        </p>
+        <Link
+          to="/trending/page/1"
+          className="mt-6 rounded-xl bg-orange-400 px-5 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:bg-orange-300"
+        >
+          Find something to watch
+        </Link>
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full h-full flex items-center justify-center bg-zinc-800 p-4 rounded-md shadow-sm">
-      {watchList?.length > 0 ? (
-        <div className="w-full grid grid-cols-1">
-          {watchList?.map((anime, index) => {
-            return (
-              <button
-                key={index}
-                onClick={() => handleNavigation(anime.animeID, "watchlist")}
-                className="w-full cursor-pointer flex items-center justify-start bg-zinc-800 gap-3 p-2 hover:brightness-125"
-              >
-                <div className=" flex-shrink-0 w-[50px] lg:w-[60px] bg-zinc-700">
-                  <img
-                    src={anime.image}
-                    alt={anime.title}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex w-full h-full items-start justify-start flex-col">
-                  <h1 className="lg:text-lg line-clamp-1 text-zinc-300">
-                    {anime.title}
-                  </h1>
-                  <p className="text-zinc-500 text-sm">
-                    Current Epsiode: {anime.currentEpisodeNumber}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
+    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+      {watchList.map((anime) => (
+        <WatchListCard key={anime.animeID} anime={anime} />
+      ))}
+    </ul>
+  );
+};
+
+const WatchListCard = ({ anime }) => {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: () => removeToWatchlist(anime.animeID),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["user"] }),
+  });
+
+  return (
+    <li className="group relative">
+      <Link to={`/watch/${anime.animeID}`} className="block">
+        <div className="aspect-[2/3] overflow-hidden rounded-xl bg-zinc-800">
+          <img
+            src={anime.image}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          />
         </div>
-      ) : (
-        <p className="text-xl text-zinc-500 font-semibold">Empty watchlist.</p>
+        <h2 className="mt-2 text-sm font-semibold text-zinc-200 line-clamp-2 group-hover:text-orange-400">
+          {anime.title}
+        </h2>
+      </Link>
+      {anime.currentEpisodeNumber > 1 && (
+        <p className="text-xs text-zinc-400">
+          Episode {anime.currentEpisodeNumber}
+        </p>
       )}
-    </div>
+      {error && (
+        <p role="alert" className="text-xs text-red-300">
+          {error.message}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={() => mutate()}
+        disabled={isPending}
+        aria-label={`Remove ${anime.title} from your list`}
+        title="Remove from your list"
+        className="absolute right-2 top-2 rounded-full bg-zinc-950/80 p-2.5 text-sm text-zinc-200 transition hover:bg-red-500 hover:text-white focus-visible:opacity-100 disabled:opacity-50 lg:opacity-0 lg:group-hover:opacity-100"
+      >
+        <FaTrash />
+      </button>
+    </li>
   );
 };

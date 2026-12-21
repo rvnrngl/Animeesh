@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaHeart, FaStar } from "react-icons/fa";
 import { Link } from "react-router-dom";
 
+import { AddToListButton } from "@/components/AddToListButton";
 import { cn } from "@/lib/utils";
 import { removeTags } from "@/utils/removeTags";
 
@@ -62,12 +63,15 @@ export const AnimeDetail = ({ details }) => {
             {details.popularity?.toLocaleString()}
           </span>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <AddToListButton anime={details} />
+        </div>
         <ul className="flex flex-wrap gap-2">
           {details.genres.map((genre) => (
             <li key={genre}>
               <Link
                 to={`/genres?filter=${encodeURIComponent(
-                  JSON.stringify([genre])
+                  JSON.stringify([genre]),
                 )}&page=1`}
                 className="block rounded-full border border-zinc-700 px-3 py-1 text-xs hover:border-orange-400 hover:text-orange-400"
               >
@@ -81,7 +85,7 @@ export const AnimeDetail = ({ details }) => {
             <p
               className={cn(
                 "whitespace-pre-line",
-                !isExpanded && "line-clamp-4"
+                !isExpanded && "line-clamp-4",
               )}
             >
               {description}

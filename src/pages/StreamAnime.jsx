@@ -34,12 +34,12 @@ export const StreamAnime = () => {
       <div className="grid lg:grid-cols-3 items-start gap-6">
         <div className="lg:col-span-2 space-y-6">
           <VideoPlayer
-            key={data.id}
+            key={`player-${data.id}`}
             playlistId={data.playlistId}
             trailer={data.trailer}
             title={data.title.userPreferred}
           />
-          <AnimeDetail key={data.id} details={data} />
+          <AnimeDetail key={`detail-${data.id}`} details={data} />
         </div>
         <StreamingLinks links={data.streamingLinks} />
       </div>

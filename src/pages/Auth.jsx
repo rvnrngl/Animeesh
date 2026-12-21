@@ -1,299 +1,167 @@
-import React from "react";
-import { Logo } from "@/components/Logo";
 import { useState } from "react";
-import { BiLock, BiSolidUserCircle } from "react-icons/bi";
-import { useCookies } from "react-cookie";
-import { useNavigate } from "react-router-dom";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-import { userService } from "@/services/userService";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { BiLock, BiUser } from "react-icons/bi";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import { fetchTrending } from "@/api/apiRequests";
+import { FormButton, FormField, FormMessage } from "@/components/FormField";
+import { Logo } from "@/components/Logo";
+import { logIn, register } from "@/features/account";
+import { cn } from "@/lib/utils";
+import { startSession } from "@/utils/session";
+
+const MODES = [
+  { key: "login", label: "Log in" },
+  { key: "register", label: "Register" },
+];
 
 export const Auth = () => {
-  const [auth, setAuth] = useState("login");
-
-  const changeAuthType = (type) => {
-    setAuth(type);
-  };
+  const [mode, setMode] = useState("login");
+  const [newUsername, setNewUsername] = useState("");
 
   return (
-    <div className="w-screen h-screen text-gray-100 bg-[radial-gradient(ellipse_at_bottom,_var(--tw-gradient-stops))] from-zinc-700 via-zinc-900 to-black">
-      <div className="w-full h-full px-4 flex gap-8 justify-center items-center">
-        {/* Auth Container */}
-        <div className="w-full max-w-md bg-zinc-800 px-4 flex flex-col justify-center items-center rounded-lg">
-          {/* title */}
-          <div className="w-52 py-6">
+    <div className="grid min-h-screen bg-zinc-950 text-zinc-100 lg:grid-cols-[minmax(0,1fr)_520px]">
+      <PosterWall />
+      <main className="relative flex items-center justify-center overflow-hidden border-zinc-800 px-4 py-10 sm:px-10 lg:border-l">
+        <div className="pointer-events-none absolute -top-40 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-orange-500/20 blur-3xl" />
+        <div className="relative w-full max-w-sm space-y-6">
+          <Link to="/" className="mx-auto block w-52">
             <Logo className="w-full" />
+          </Link>
+          <div className="text-center">
+            <h1 className="text-2xl font-bold">
+              {mode === "login" ? "Welcome back" : "Create your account"}
+            </h1>
+            <p className="mt-1 text-sm text-zinc-400">
+              {mode === "login"
+                ? "Log in to see your watch list."
+                : "Save the anime you want to watch."}
+            </p>
           </div>
-          {/* Login/Register */}
-          <div className="w-full flex justify-between text-base md:text-lg lg:text-xl rounded-sm overflow-hidden">
-            <div
-              onClick={() => changeAuthType("login")}
-              className={`w-2/4 flex items-center justify-center py-1 cursor-pointer transition-colors duration-300 ease-in-out shadow-sm ${
-                auth === "login"
-                  ? "bg-orange-400 text-gray-900"
-                  : "bg-zinc-700/50 text-gray-100"
-              }`}
-            >
-              Login
-            </div>
-            <div
-              onClick={() => changeAuthType("register")}
-              className={`w-2/4 flex items-center justify-center py-1 cursor-pointer transition-colors duration-300 ease-in-out shadow-sm ${
-                auth === "register"
-                  ? "bg-orange-400 text-gray-900"
-                  : "bg-zinc-700/50 text-gray-100"
-              }`}
-            >
-              Register
-            </div>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-900 p-1">
+            {MODES.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMode(key)}
+                aria-pressed={mode === key}
+                className={cn(
+                  "rounded-lg py-2 text-sm font-semibold text-zinc-400 transition-colors hover:text-zinc-100",
+                  mode === key && "bg-zinc-700 text-white",
+                )}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-          {auth === "login" ? (
-            <Login />
-          ) : (
-            <Register changeAuthType={changeAuthType} />
-          )}
-          {auth === "login" ? (
-            <div className="flex w-full items-center justify-center gap-1 text-sm pb-4">
-              <span className="text-gray-500">Create an account?</span>
-              <button
-                onClick={() => changeAuthType("register")}
-                className="text-orange-400"
-              >
-                Register
-              </button>
-            </div>
-          ) : (
-            <div className="flex w-full items-center justify-center gap-1 text-sm pb-4">
-              <span className="text-gray-500">Already have an account?</span>
-              <button
-                onClick={() => changeAuthType("login")}
-                className="text-orange-400"
-              >
-                Login
-              </button>
-            </div>
-          )}
+          {/* the key clears the passwords and messages when switching */}
+          <AuthForm
+            key={mode}
+            isLogin={mode === "login"}
+            newUsername={newUsername}
+            onRegistered={(username) => {
+              setNewUsername(username);
+              setMode("login");
+            }}
+          />
         </div>
-      </div>
+      </main>
     </div>
   );
 };
 
-export const Login = () => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [buttonDisabled, setButtonDisabled] = useState(false);
-  const [_, setCookie] = useCookies(["access-token"]);
+const AuthForm = ({ isLogin, newUsername, onRegistered }) => {
   const navigate = useNavigate();
+  const { state } = useLocation();
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setButtonDisabled(true);
-    // check if username or password is empty
-    if (username === "" || password === "") {
-      alert("Input fields required!");
-      setButtonDisabled(false);
-      return;
-    }
-
-    try {
-      const response = await userService.post("/auth/login", {
-        username,
-        password,
-      });
-      if (response.data.isSuccess) {
-        setCookie("access-token", response.data.token, { path: "/" });
-        window.localStorage.setItem("userID", response.data.userID);
-        window.localStorage.setItem("userName", response.data.username);
-        alert(response.data.message);
-        navigate(-1);
-      } else {
-        alert(response.data.message);
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: async (values) => {
+      if (isLogin) return logIn(values);
+      if (values.password !== values.confirmPassword) {
+        throw new Error("The passwords don't match.");
       }
-    } catch (error) {
-      setButtonDisabled(false);
-      console.error(error);
-    } finally {
-      setButtonDisabled(false);
-    }
-  };
+      return register(values);
+    },
+    onSuccess: (data, values) => {
+      if (!isLogin) return onRegistered(values.username);
 
-  return (
-    <div className="w-full py-4">
-      <div className="w-full flex flex-col gap-4 text-base">
-        <h1 className="w-full text-center text-gray-400 text-lg lg:text-xl font-semibold">
-          Welcome back!
-        </h1>
-        <div className="border border-zinc-700 rounded-sm flex items-center gap-2 p-2">
-          <BiSolidUserCircle className="flex-shrink-0 text-zinc-500 text-xl lg:text-2xl" />
-          <input
-            type="text"
-            id="username"
-            name="username"
-            value={username}
-            placeholder="Enter username"
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
-          />
-        </div>
-        <div className="border border-zinc-700 rounded-sm flex items-center gap-2 p-2 mb-2">
-          <BiLock className="flex-shrink-0 text-zinc-500 text-xl lg:text-2xl" />
-          <input
-            type={isPasswordVisible ? "text" : "password"}
-            id="pass"
-            name="password"
-            value={password}
-            placeholder="Enter password"
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
-          />
-          <button
-            className="flex-shrink-0 text-xl text-zinc-500 hover:text-zinc-200"
-            onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-          >
-            {isPasswordVisible ? <AiOutlineEye /> : <AiOutlineEyeInvisible />}
-          </button>
-        </div>
-        <button
-          onClick={handleSubmit}
-          disabled={buttonDisabled}
-          className="bg-orange-400 text-gray-900 p-2 px-4 font-semibold rounded-sm shadow-sm 
-          disabled:bg-zinc-600 disabled:cursor-wait"
-        >
-          Login
-        </button>
-      </div>
-    </div>
-  );
-};
-
-export const Register = ({ changeAuthType }) => {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [buttonDisabled, setButtonDisabled] = useState(false);
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [peekGroup, setPeekGroup] = useState({
-    isPasswordVisible: false,
-    isConfirmPasswordVisible: false,
+      startSession(data);
+      if (state?.from) navigate(state.from, { replace: true });
+      // idx is 0 when the site was opened on this page
+      else if (window.history.state?.idx > 0) navigate(-1);
+      else navigate("/");
+    },
   });
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = (event) => {
     event.preventDefault();
-    setButtonDisabled(true);
-
-    // check if either inputs is empty
-    if (username === "" || password === "" || confirmPassword === "") {
-      alert("Input fields required!");
-      setButtonDisabled(false);
-      return;
-    }
-
-    // check if password and confirmpassword is the same
-    if (password !== confirmPassword) {
-      alert("Password and Confirm Password should be the same!");
-      setButtonDisabled(false);
-      return;
-    }
-
-    try {
-      const response = await userService.post("/auth/register", {
-        username,
-        password,
-      });
-      if (response.data.isSuccess) {
-        alert(response.data.message);
-        changeAuthType("login");
-      } else {
-        alert(response.data.message);
-      }
-    } catch (error) {
-      setButtonDisabled(false);
-      console.error(error);
-    } finally {
-      setButtonDisabled(false);
-    }
+    mutate(Object.fromEntries(new FormData(event.currentTarget)));
   };
 
   return (
-    <div className="w-full py-4">
-      <div className="w-full flex flex-col gap-4 text-base">
-        <h1 className="w-full text-center text-gray-400 text-lg lg:text-xl font-semibold">
-          Create an account.
-        </h1>
-        <div className="border border-zinc-700 rounded-sm flex items-center gap-2 p-2">
-          <BiSolidUserCircle className="text-zinc-500 text-xl lg:text-2xl" />
-          <input
-            type="text"
-            id="username"
-            name="username"
-            value={username}
-            placeholder="Enter username"
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
+    <form onSubmit={handleSubmit} className="space-y-4">
+      {isLogin && newUsername && !error && (
+        <FormMessage>Account created. You can log in now.</FormMessage>
+      )}
+      {error && <FormMessage isError>{error.message}</FormMessage>}
+      <FormField
+        label="Username"
+        name="username"
+        icon={BiUser}
+        defaultValue={isLogin ? newUsername : ""}
+        placeholder="Enter your username"
+        autoComplete="username"
+      />
+      <FormField
+        label="Password"
+        name="password"
+        type="password"
+        icon={BiLock}
+        placeholder="Enter your password"
+        autoComplete={isLogin ? "current-password" : "new-password"}
+      />
+      {!isLogin && (
+        <FormField
+          label="Confirm password"
+          name="confirmPassword"
+          type="password"
+          icon={BiLock}
+          placeholder="Enter it again"
+          autoComplete="new-password"
+        />
+      )}
+      <FormButton isPending={isPending} className="w-full">
+        {isLogin ? "Log in" : "Create account"}
+      </FormButton>
+    </form>
+  );
+};
+
+// decoration on large screens, stays a plain panel when AniList fails
+const PosterWall = () => {
+  const { data } = useQuery({ queryKey: ["trending"], queryFn: fetchTrending });
+
+  return (
+    <div className="relative hidden overflow-hidden bg-zinc-900 lg:block">
+      <div className="absolute -inset-24 grid -rotate-6 grid-cols-5 content-center gap-4">
+        {data?.results.map((anime) => (
+          <img
+            key={anime.id}
+            src={anime.image}
+            alt=""
+            loading="lazy"
+            className="aspect-[2/3] w-full rounded-xl object-cover"
           />
-        </div>
-        <div className="border border-zinc-700 rounded-sm flex items-center gap-2 p-2">
-          <BiLock className="text-zinc-500 text-xl lg:text-2xl" />
-          <input
-            type={peekGroup.isPasswordVisible ? "text" : "password"}
-            id="pass"
-            name="password"
-            value={password}
-            placeholder="Enter password"
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
-          />
-          <button
-            className="flex-shrink-0 text-xl text-zinc-500 hover:text-zinc-200"
-            onClick={() =>
-              setPeekGroup((prev) => ({
-                ...prev,
-                isPasswordVisible: !peekGroup.isPasswordVisible,
-              }))
-            }
-          >
-            {peekGroup.isPasswordVisible ? (
-              <AiOutlineEye />
-            ) : (
-              <AiOutlineEyeInvisible />
-            )}
-          </button>
-        </div>
-        <div className="border border-zinc-700 rounded-sm flex items-center gap-2 p-2 mb-2">
-          <BiLock className="text-zinc-500 text-xl lg:text-2xl" />
-          <input
-            type={peekGroup.isConfirmPasswordVisible ? "text" : "password"}
-            id="password"
-            name="password"
-            value={confirmPassword}
-            placeholder="Confirm password"
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="w-full bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
-          />
-          <button
-            className="flex-shrink-0 text-xl text-zinc-500 hover:text-zinc-200"
-            onClick={() =>
-              setPeekGroup((prev) => ({
-                ...prev,
-                isConfirmPasswordVisible: !peekGroup.isConfirmPasswordVisible,
-              }))
-            }
-          >
-            {peekGroup.isConfirmPasswordVisible ? (
-              <AiOutlineEye />
-            ) : (
-              <AiOutlineEyeInvisible />
-            )}
-          </button>
-        </div>
-        <button
-          onClick={handleSubmit}
-          disabled={buttonDisabled}
-          className="bg-orange-400 text-gray-900 p-2 px-4 font-semibold rounded-sm shadow-sm 
-          disabled:bg-zinc-600 disabled:cursor-wait"
-        >
-          Register
-        </button>
+        ))}
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-zinc-950/40" />
+      <div className="absolute inset-x-0 bottom-0 max-w-xl p-12">
+        <p className="text-4xl font-extrabold leading-tight tracking-tight [text-wrap:balance]">
+          Keep track of the anime you love.
+        </p>
+        <p className="mt-3 text-zinc-300">
+          Build your watch list and see where each show streams officially.
+        </p>
       </div>
     </div>
   );

@@ -83,3 +83,8 @@
 .slider .swiper-button-disabled {
   @apply lg:hidden;
 }
+
+/* Edge adds its own show-password button, FormField already has one */
+input::-ms-reveal {
+  display: none;
+}

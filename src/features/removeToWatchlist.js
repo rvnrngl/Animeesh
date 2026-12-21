@@ -1,14 +1,11 @@
-import axios from "axios";
+import { userService } from "@/services/userService";
+import { checkMessage } from "@/utils/checkMessage";
 
-export const removeToWatchlist = async (anime) => {
-  const userID = window.localStorage.getItem("userID");
-  const { id } = anime;
-  const url = import.meta.env.VITE_API;
-
-  const { data } = await axios.put(`${url}/watch-list/remove`, {
-    userID,
-    animeID: id,
+export const removeToWatchlist = async (animeID) => {
+  const { data } = await userService.put("/watch-list/remove", {
+    userID: window.localStorage.getItem("userID"),
+    animeID,
   });
 
-  return data.message;
+  return checkMessage(data, /removed|not found in/i);
 };

@@ -1,29 +1,24 @@
-import React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { UseFetchUserInfo } from "@/hooks/UseFetchUserInfo";
 import { NavBarMenu } from "./NavBarMenu";
-import { BiSolidUser } from "react-icons/bi";
-import { useState } from "react";
+import { UserAvatar } from "./UserAvatar";
 
 export const AvatarComponent = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { data: user } = UseFetchUserInfo();
 
-  const handleClick = () => {
-    setIsOpen(!isOpen);
-  };
   return (
     <>
       <button
-        onClick={handleClick}
-        className="h-8 w-8 lg:h-10 lg:w-10 flex-shrink-0"
+        type="button"
+        popovertarget="account-menu"
+        aria-label="Account menu"
+        className="flex-shrink-0 rounded-full ring-2 ring-transparent transition hover:ring-orange-400/60"
       >
-        <Avatar>
-          <AvatarImage src="https://github.com/shadcn.png" />
-          <AvatarFallback className="border bg-orange-400 text-zinc-900">
-            <BiSolidUser className="text-md lg:text-2xl text-zinc-800" />
-          </AvatarFallback>
-        </Avatar>
+        <UserAvatar
+          username={user?.username}
+          className="h-9 w-9 lg:h-10 lg:w-10"
+        />
       </button>
-      <NavBarMenu isOpen={isOpen} setIsOpen={setIsOpen} />
+      <NavBarMenu username={user?.username} />
     </>
   );
 };

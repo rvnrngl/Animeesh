@@ -1,73 +1,85 @@
-import { UseBodyScroll } from "@/hooks/UseBodyScroll";
-import React from "react";
-import axios from "axios";
-import { useState } from "react";
-import { useCookies } from "react-cookie";
-import { useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { BiUser } from "react-icons/bi";
 
-const url = import.meta.env.VITE_API;
+import { deleteUser } from "@/features/account";
+import { useLogOut } from "@/hooks/useLogOut";
+import { FormField, FormMessage } from "./FormField";
 
-export const DeleteUserComponent = ({
-  username,
-  userID,
-  setIsDeleteWindowOpen,
-}) => {
+const BUTTON =
+  "rounded-xl px-5 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40";
+
+export const DeleteUserComponent = ({ username }) => {
+  const dialog = useRef(null);
   const [input, setInput] = useState("");
-  const [_, setCookie, removeCookie] = useCookies(["access-token"]);
-  const navigate = useNavigate();
+  const logOut = useLogOut();
+  const { mutate, isPending, error } = useMutation({
+    mutationFn: deleteUser,
+    onSuccess: logOut,
+  });
 
-  // disable scrolling when this component render
-  UseBodyScroll(false);
-
-  const deleteUser = async () => {
-    if (username !== input) {
-      alert("Enter correct username!");
-      return;
-    }
-
-    try {
-      const { data } = await axios.delete(`${url}/user/${userID}`);
-      removeCookie("access-token", { path: "/" });
-      window.localStorage.removeItem("userID");
-      window.localStorage.removeItem("userName");
-      alert(data.message);
-      navigate("/");
-    } catch (error) {
-      console.error(error);
-    }
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (input === username) mutate();
   };
 
   return (
-    <div className="fixed w-screen h-screen top-0 left-0 bg-zinc-950/80 overflow-hidden z-[9999]">
-      <div className="w-full h-full flex items-center justify-center px-4">
-        <div className="w-full max-w-xs p-4 gap-4 bg-zinc-800 flex items-center justify-center flex-col rounded-md">
-          <h1 className="text-center">
-            Enter "<span className="text-orange-400">{username}</span>" to
-            delete your account.
-          </h1>
-          <input
-            autoFocus
-            type="text"
+    <section className="flex flex-col gap-4 rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:flex-row sm:items-center sm:justify-between lg:p-6">
+      <div>
+        <h2 className="text-lg font-bold text-zinc-100">Delete account</h2>
+        <p className="text-sm text-zinc-400">
+          Removes your account and watch list. This can&apos;t be undone.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => dialog.current.showModal()}
+        className={`${BUTTON} flex-shrink-0 border border-red-500/40 text-red-300 hover:bg-red-500/10`}
+      >
+        Delete account
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="delete-title"
+        onClose={() => setInput("")}
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-6 text-zinc-100 shadow-2xl backdrop:bg-zinc-950/80"
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <h3 id="delete-title" className="text-lg font-bold">
+              Delete your account?
+            </h3>
+            <p className="mt-1 text-sm text-zinc-400">
+              Type <strong className="text-orange-400">{username}</strong> to
+              confirm.
+            </p>
+          </div>
+          <FormField
+            label="Username"
+            icon={BiUser}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            className="w-full border border-zinc-700 focus:border-zinc-600 rounded-md px-4 py-2 bg-transparent outline-none placeholder:text-zinc-500 placeholder:font-[400]"
+            onChange={(event) => setInput(event.target.value)}
+            autoComplete="off"
           />
-          <div className="w-full flex flex-col">
+          {error && <FormMessage isError>{error.message}</FormMessage>}
+          <div className="grid grid-cols-2 gap-3">
             <button
-              onClick={deleteUser}
-              className="text-zinc-800 hover:text-white/80 bg-gradient-to-r from-red-400 via-red-500 to-red-600 hover:bg-gradient-to-br font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2"
-            >
-              Delete
-            </button>
-            <button
-              onClick={() => setIsDeleteWindowOpen(false)}
-              className="text-zinc-800 hover:text-white/80 bg-gradient-to-r from-zinc-400 via-zinc-500 to-zinc-600 hover:bg-gradient-to-br font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2"
+              type="button"
+              onClick={() => dialog.current.close()}
+              className={`${BUTTON} bg-zinc-800 hover:bg-zinc-700`}
             >
               Cancel
             </button>
+            <button
+              type="submit"
+              disabled={input !== username || isPending}
+              className={`${BUTTON} bg-red-500 text-white hover:bg-red-600`}
+            >
+              {isPending ? "Deleting…" : "Delete forever"}
+            </button>
           </div>
-        </div>
-      </div>
-    </div>
+        </form>
+      </dialog>
+    </section>
   );
 };

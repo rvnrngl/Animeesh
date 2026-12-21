@@ -1,35 +1,50 @@
-import React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { FaBookmark, FaCalendarAlt } from "react-icons/fa";
 
-export const UserCard = ({ userInfo }) => {
-  const { username, joinDate, watchList } = userInfo;
+import { UserAvatar } from "./UserAvatar";
+
+// the server saves the date as month-day-year
+const formatJoinDate = (joinDate) => {
+  const [month, day, year] = joinDate.split("-");
+  return new Date(year, month - 1, day).toLocaleDateString("en", {
+    month: "long",
+    year: "numeric",
+  });
+};
+
+export const UserCard = ({ user }) => {
+  const { username, joinDate, watchList } = user;
+
   return (
-    <div className="w-full flex flex-col items-center p-4 px-8 dark:bg-zinc-800 shadow-sm rounded-md gap-3">
-      {/* image */}
-      <div className="w-[120px] h-[120px] lg:w-[140px] lg:h-[140px] rounded-full border-[3px] lg:border-[5px] border-zinc-900 hover:border-zinc-900/50">
-        <Avatar>
-          <AvatarImage src="https://github.com/shadcn.png" />
-          <AvatarFallback className="border bg-zinc-900/50">
-            <span className="font-black text-9xl uppercase -translate-y-1">
-              {username?.charAt(0)}
-            </span>
-          </AvatarFallback>
-        </Avatar>
-      </div>
-      {/* details */}
-      <div className="w-full max-w-xs flex flex-col items-center justify-center gap-3">
-        <h1 className="text-xl md:text-3xl font-semibold text-zinc-400">
-          {username}
-        </h1>
-        <div className="w-full text-sm flex justify-between items-center text-zinc-500">
-          <span>Join Date</span>
-          <span>{joinDate}</span>
+    <header className="relative overflow-hidden rounded-2xl border border-zinc-800 bg-gradient-to-br from-orange-500/30 via-zinc-900 to-zinc-900">
+      {watchList[0]?.image && (
+        <img
+          src={watchList[0].image}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+        />
+      )}
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 to-zinc-950/20" />
+      <div className="relative flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+        <UserAvatar
+          username={username}
+          className="h-24 w-24 text-4xl ring-4 ring-zinc-950/60 lg:h-28 lg:w-28 lg:text-5xl"
+        />
+        <div className="min-w-0 max-w-full">
+          <h1 className="truncate text-3xl font-extrabold tracking-tight text-white lg:text-4xl">
+            {username}
+          </h1>
+          <ul className="mt-3 flex flex-wrap justify-center gap-2 text-sm text-zinc-200 sm:justify-start">
+            <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+              <FaCalendarAlt className="text-orange-400" />
+              Joined {formatJoinDate(joinDate)}
+            </li>
+            <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5">
+              <FaBookmark className="text-orange-400" />
+              {watchList.length} of 10 saved
+            </li>
+          </ul>
         </div>
-        <div className="w-full text-sm flex justify-between items-center text-zinc-500">
-          <span>Watch List</span>
-          <span>{watchList?.length}</span>
-        </div>
       </div>
-    </div>
+    </header>
   );
 };

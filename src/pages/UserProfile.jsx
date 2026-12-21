@@ -1,217 +1,94 @@
-import { UseFetchUserInfo } from "@/hooks/UseFetchUserInfo";
-import React from "react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { BiLock, BiUser } from "react-icons/bi";
+import { useOutletContext } from "react-router-dom";
+
 import { DeleteUserComponent } from "@/components/DeleteUserComponent";
-import { userService } from "@/services/userService";
+import { FormButton, FormField, FormMessage } from "@/components/FormField";
+import { updatePassword, updateUsername } from "@/features/account";
+
+const RULE = {
+  pattern: "[A-Za-z0-9].{4,}",
+  title: "At least 5 characters, starting with a letter or number",
+  hint: "At least 5 characters, starting with a letter or number.",
+};
 
 export const UserProfile = () => {
-  const userID = window.localStorage.getItem("userID");
-  const userInfo = UseFetchUserInfo();
-  const [form, setForm] = useState({
-    newUsername: "",
-    currentPassword: "",
-    newPassword: "",
+  const { username } = useOutletContext();
+
+  return (
+    <div className="space-y-6">
+      <div className="grid items-start gap-6 md:grid-cols-2">
+        <SettingsForm
+          title="Username"
+          description="This is the name you log in with."
+          button="Save username"
+          onSave={updateUsername}
+        >
+          <FormField
+            label="New username"
+            name="newUsername"
+            icon={BiUser}
+            placeholder={username}
+            autoComplete="off"
+            {...RULE}
+          />
+        </SettingsForm>
+        <SettingsForm
+          title="Password"
+          description="Enter your current password to choose a new one."
+          button="Save password"
+          onSave={updatePassword}
+        >
+          <FormField
+            label="Current password"
+            name="currentPassword"
+            type="password"
+            icon={BiLock}
+            autoComplete="current-password"
+          />
+          <FormField
+            label="New password"
+            name="newPassword"
+            type="password"
+            icon={BiLock}
+            autoComplete="new-password"
+            {...RULE}
+          />
+        </SettingsForm>
+      </div>
+      <DeleteUserComponent username={username} />
+    </div>
+  );
+};
+
+const SettingsForm = ({ title, description, button, onSave, children }) => {
+  const queryClient = useQueryClient();
+  const { mutate, isPending, error, data } = useMutation({
+    mutationFn: onSave,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["user"] }),
   });
-  const [peekGroup, setPeekGroup] = useState({
-    currentIsVisible: false,
-    newIsVisible: false,
-  });
-  const [isDeleteWindowOpen, setIsDeleteWindowOpen] = useState(false);
-  const navigate = useNavigate();
 
-  /*-----------------------update username-----------------------*/
-  const changeUsername = async () => {
-    const { newUsername } = form;
-
-    // check if username is not valid
-    const isValid = /^[A-Za-z0-9].{4,}$/.test(form.newUsername);
-    if (!isValid) {
-      // clear username field
-      setForm((prev) => ({
-        ...prev,
-        newUsername: "",
-      }));
-      alert(
-        "Username should have 5 or more characters and does not begin with special characters!"
-      );
-      return;
-    }
-
-    // if username is valid
-    try {
-      const { data } = await userService.put("/user/update/username", {
-        userID,
-        newUsername,
-      });
-      navigate(0);
-      alert(data.message);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  /*-----------------------update password-----------------------*/
-  const updatePassword = async () => {
-    const { currentPassword, newPassword } = form;
-
-    // check if paswords is not valid
-    const isValid =
-      /^[A-Za-z0-9].{4,}$/.test(form.currentPassword) &&
-      /^[A-Za-z0-9].{4,}$/.test(form.newPassword);
-    if (!isValid) {
-      // clear password fields
-      setForm((prev) => ({
-        ...prev,
-        currentPassword: "",
-        newPassword: "",
-      }));
-      alert(
-        "Password should have 5 or more characters and does not begin with special characters!"
-      );
-      return;
-    }
-
-    // if passwords is valid
-    try {
-      const { data } = await userService.put("/user/update/password", {
-        userID,
-        currentPassword,
-        newPassword,
-      });
-      navigate(0);
-      alert(data.message);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const handleSubmit = async (type) => {
-    if (type === "username") {
-      await changeUsername();
-    } else if (type === "password") {
-      await updatePassword();
-    }
-  };
-
-  const handleWindow = () => {
-    setIsDeleteWindowOpen(true);
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    mutate(Object.fromEntries(new FormData(form)), {
+      onSuccess: () => form.reset(),
+    });
   };
 
   return (
-    <>
-      <div className="w-full h-full flex flex-col items-center gap-5 justify-center bg-zinc-800 p-4 rounded-md shadow-sm text-zinc-300">
-        <h1 className="font-semibold text-lg">Settings</h1>
-        <div className="w-full text-sm flex items-end gap-3 justify-around md:px-5">
-          <div className="w-full max-w-xs flex flex-col gap-4">
-            <p>Update Username</p>
-            <input
-              type="text"
-              value={form.newUsername}
-              placeholder={userInfo.username}
-              onChange={(event) =>
-                setForm((prev) => ({
-                  ...prev,
-                  newUsername: event.target.value,
-                }))
-              }
-              className="bg-transparent outline-none border py-2 px-4 border-zinc-600 focus:border-zinc-400 rounded-md placeholder:text-zinc-500 placeholder:font-[400]"
-            />
-          </div>
-          <button
-            onClick={() => handleSubmit("username")}
-            className="text-zinc-800 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 hover:bg-gradient-to-br hover:text-white/80 font-medium rounded-lg text-sm px-5 py-2 text-center"
-          >
-            Update
-          </button>
-        </div>
-        <div className="w-full text-sm flex items-end gap-3 justify-around md:px-5">
-          <div className="w-full max-w-xs flex flex-col gap-4">
-            <p>Current password</p>
-            <div className="w-full h-full flex items-center gap-1 border px-4 border-zinc-600 rounded-md overflow-hidden">
-              <input
-                type={peekGroup.currentIsVisible ? "text" : "password"}
-                value={form.currentPassword}
-                placeholder="Enter current password"
-                onChange={(event) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    currentPassword: event.target.value,
-                  }))
-                }
-                className="w-full bg-transparent outline-none py-2 placeholder:text-zinc-500 placeholder:font-[400]"
-              />
-              <button
-                className="flex-shrink-0 text-zinc-500 hover:text-zinc-200"
-                onClick={() =>
-                  setPeekGroup((prev) => ({
-                    ...prev,
-                    currentIsVisible: !peekGroup.currentIsVisible,
-                  }))
-                }
-              >
-                {peekGroup.currentIsVisible ? (
-                  <AiOutlineEye />
-                ) : (
-                  <AiOutlineEyeInvisible />
-                )}
-              </button>
-            </div>
-            <p>New password</p>
-            <div className="w-full h-full flex items-center gap-1 border px-4 border-zinc-600 rounded-md overflow-hidden">
-              <input
-                type={peekGroup.newIsVisible ? "text" : "password"}
-                value={form.newPassword}
-                placeholder="Enter current password"
-                onChange={(event) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    newPassword: event.target.value,
-                  }))
-                }
-                className="w-full bg-transparent outline-none py-2 placeholder:text-zinc-500 placeholder:font-[400]"
-              />
-              <button
-                className="flex-shrink-0 text-zinc-500 hover:text-zinc-200"
-                onClick={() =>
-                  setPeekGroup((prev) => ({
-                    ...prev,
-                    newIsVisible: !peekGroup.newIsVisible,
-                  }))
-                }
-              >
-                {peekGroup.newIsVisible ? (
-                  <AiOutlineEye />
-                ) : (
-                  <AiOutlineEyeInvisible />
-                )}
-              </button>
-            </div>
-          </div>
-          <button
-            onClick={() => handleSubmit("password")}
-            className="text-zinc-800 bg-gradient-to-r from-orange-400 via-orange-500 to-orange-600 hover:bg-gradient-to-br hover:text-white/80 font-medium rounded-lg text-sm px-5 py-2 text-center"
-          >
-            Update
-          </button>
-        </div>
-        <button
-          onClick={handleWindow}
-          className="text-zinc-800 my-5 hover:text-white/80 bg-gradient-to-r from-red-400 via-red-500 to-red-600 hover:bg-gradient-to-br font-medium rounded-lg text-sm px-5 py-2.5 text-center mr-2 mb-2"
-        >
-          Delete account
-        </button>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 lg:p-6"
+    >
+      <div>
+        <h2 className="text-lg font-bold text-zinc-100">{title}</h2>
+        <p className="text-sm text-zinc-400">{description}</p>
       </div>
-      {isDeleteWindowOpen ? (
-        <DeleteUserComponent
-          username={userInfo.username}
-          userID={userID}
-          setIsDeleteWindowOpen={setIsDeleteWindowOpen}
-        />
-      ) : (
-        ""
-      )}
-    </>
+      {children}
+      {error && <FormMessage isError>{error.message}</FormMessage>}
+      {data && <FormMessage>{data.message}</FormMessage>}
+      <FormButton isPending={isPending}>{button}</FormButton>
+    </form>
   );
 };
