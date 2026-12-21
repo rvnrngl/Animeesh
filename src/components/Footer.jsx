@@ -1,6 +1,6 @@
 import React from "react";
 import FooterBg from "../assets/footer-bg.png";
-import ImageTitle from "../assets/animeesh-title-reflection.png";
+import { Logo } from "./Logo";
 import { useNavigate } from "react-router-dom";
 
 export const Footer = () => {
@@ -28,13 +28,7 @@ export const Footer = () => {
         className="w-full h-full flex flex-col items-center md:items-start justify-center 
       gap-2 relative"
       >
-        <div className="w-[110px] xs:w-[120px] md:w-[140px] lg:w-[170px] hover:animate-pulse">
-          <img
-            src={ImageTitle}
-            alt="Animeesh"
-            className="w-full drop-shadow-lg"
-          />
-        </div>
+        <Logo className="w-40 lg:w-52" />
         <div className="text-center md:text-left text-xs md:text-sm text-gray-700 dark:text-gray-400">
           <p className="mb-1 text-gray-800 dark:text-gray-300">
             Copyright © 2023 Animeesh. All Rights Reserved

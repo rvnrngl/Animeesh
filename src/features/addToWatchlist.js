@@ -7,17 +7,13 @@ export const addToWatchlist = async (anime) => {
   const animeTitle =
     title.english === null ? title.userPreferred : title.english;
 
-  try {
-    const { data } = await axios.put(`${url}/watch-list/add`, {
-      userID,
-      animeID: id,
-      title: animeTitle,
-      image: image,
-      currentEpisodeNumber: 1,
-    });
+  const { data } = await axios.put(`${url}/watch-list/add`, {
+    userID,
+    animeID: id,
+    title: animeTitle,
+    image: image,
+    currentEpisodeNumber: 1,
+  });
 
-    return data.message;
-  } catch (error) {
-    console.log(error);
-  }
+  return data.message;
 };

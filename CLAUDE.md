@@ -8,7 +8,7 @@ Episodes play in-app only when AniList links an official YouTube playlist (embed
 - `npm run dev` — Vite dev server
 - `npm run build` / `npm run preview`
 - `npm run lint` — ESLint, `--max-warnings 0` (fails on many existing `prop-types`/`no-unused-vars` errors)
-- `node --test src/api/apiRequests.test.js` — tests for the AniList mapping (the only tests)
+- `node --test src` — the only tests: AniList mapping, search suggestions, genre URL parsing (these files use relative imports, not `@/`, so Node can load them)
 
 ## Stack
 React 18 + Vite 4, react-router-dom v6, TanStack Query v5, axios, Tailwind 3 (+ shadcn-style `components/ui`, Radix, `cn()` in `src/lib/utils.js`), swiper (carousels), react-cookie. Alias `@` → `src/` (vite.config.js, jsconfig.json).
@@ -20,11 +20,16 @@ Only the user/watch-list backend needs these; anime data needs no configuration.
 
 ## Architecture (`src/`)
 - `main.jsx` — providers: CookiesProvider → QueryClientProvider (no refetch on focus/mount, retry 1) → BrowserRouter.
-- `App.jsx` — routes. `HomeLayout` (NavBar/Footer + Outlet) wraps: `/` Home, `popular/page/:id`, `recent/page/:id`, `genres`, `search`, `watch/:id` (StreamAnime), `user` → `profile` | `watch-list`. `auth` is outside the layout; `*` → NotFound.
+- `App.jsx` — routes. `HomeLayout` (NavBar/Footer + Outlet) wraps: `/` Home, `<list>/page/:id` for every key in `api/animeLists.js` (recent, trending, popular, top-rated, airing, upcoming; all rendered by `pages/AnimeList.jsx`), `genres`, `search`, `watch/:id` (StreamAnime), `user` → `profile` | `watch-list`. `auth` is outside the layout; `*` → NotFound.
 - `services/` — two axios instances (`apiService` for AniList GraphQL, `userService` for users/watch-list).
-- `api/apiRequests.js` — the whole anime data layer: GraphQL queries plus `mapAnime`/`mapAnimeDetail`, which turn AniList media into the shape components use. Lists return `{ currentPage, hasNextPage, results }`. AniList is rate limited per IP.
-- `features/` — watch-list calls using `localStorage.userID`; errors are only `console.log`ged (getWatchlist returns `{ error: true }`). Only `getWatchlist` is used: no page currently has an add/remove button.
-- `hooks/` — `UseFetchUserInfo` (loads `/user/:userID`), `UseLoading`, `UseBodyScroll`, `useNavigationById`.
+- `api/apiRequests.js` — the whole anime data layer: GraphQL queries plus `mapAnime`/`mapAnimeDetail`, which turn AniList media into the shape components use. Lists return `{ currentPage, hasNextPage, results }`. AniList allows about 30 requests per minute per IP.
+- `components/Search.jsx` — search box with autocomplete (nav bar and mobile search page). AniList only matches whole words, so `utils/mergeSuggestions.js` first matches partial words against a cached top 100, then adds debounced AniList results.
+- `pages/Genres.jsx` + `GenreFilter` — genre buttons; the selection lives in the URL (`?filter=[...]&page=`) and AniList returns anime matching all of them.
+- `components/AnimeGrid.jsx` — loading/error/empty/loaded states for any list query, used by `AnimeList`, `Genres` and the home tabs (`BrowseTabs`).
+- `components/NavBar.jsx` + `SideMenu.jsx` — top bar and slide-in menu (all screen sizes); add menu entries in `LINKS`.
+- `components/AnimeHoverCard.jsx` — hover preview shared by `Cards` (grids) and `Slider` (rows).
+- `features/` — watch-list calls using `localStorage.userID`; `getWatchlist` returns `{ error: true }` on failure, add/remove throw. `components/AddToListButton.jsx` (home carousel) is the only add/remove button.
+- `hooks/` — `UseFetchUserInfo` (loads `/user/:userID`), `UseLoading`, `UseBodyScroll`.
 - `pages/` — route components; `components/` — UI pieces (`ui/` = shadcn primitives, `Typography/` = Text/SubText); `Loaders/` — skeleton placeholders; `utils/` — small helpers (current season, strip HTML tags).
 
 ## Conventions / gotchas

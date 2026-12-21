@@ -2,10 +2,10 @@ import "./App.css";
 import { Routes, Route } from "react-router-dom";
 import { Home } from "./pages/Home";
 import { Genres } from "./pages/Genres";
-import { MostPopular } from "./pages/MostPopular";
+import { AnimeList } from "./pages/AnimeList";
 import { SearchAnime } from "./pages/SearchAnime";
 import { ScrollToTopButton } from "./components/ScrollToTopButton";
-import { RecentAnime } from "./pages/RecentAnime";
+import { ANIME_LISTS } from "./api/animeLists";
 import { NotFound } from "./components/NotFound";
 import { Auth } from "./pages/Auth";
 import { User } from "./pages/User";
@@ -25,11 +25,16 @@ function App() {
           errorElement={<NotFound />}
         >
           <Route path="/" element={<Home />}></Route>
-          <Route path="popular/page/:id" element={<MostPopular />}></Route>
+          {Object.keys(ANIME_LISTS).map((list) => (
+            <Route
+              key={list}
+              path={`${list}/page/:id`}
+              element={<AnimeList list={list} />}
+            ></Route>
+          ))}
           <Route path="genres" element={<Genres />}></Route>
           <Route path="watch/:id" element={<StreamAnime />}></Route>
           <Route path="search" element={<SearchAnime />}></Route>
-          <Route path="recent/page/:id" element={<RecentAnime />}></Route>
           <Route path="user" element={<User />}>
             <Route index path="profile" element={<UserProfile />}></Route>
             <Route path="watch-list" element={<UserWatchList />}></Route>

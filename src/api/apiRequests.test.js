@@ -1,7 +1,7 @@
-// run with: node --test src/api/apiRequests.test.js
+// run with: node --test src
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapAnime, mapAnimeDetail } from "./apiRequests.js";
+import { mapAnime, mapAnimeDetail, mapSchedules } from "./apiRequests.js";
 
 test("episode counts for airing, finished and unknown anime", () => {
   const airing = mapAnime({
@@ -53,4 +53,16 @@ test("playlistId comes only from YouTube playlist links", () => {
   );
   assert.equal(playlistId("https://www.youtube.com/watch?v=a&list=PL2"), "PL2");
   assert.equal(playlistId("https://evil.test/youtube.com/?list=PL3"), undefined);
+});
+
+test("newest episodes keep the latest episode per anime and drop adult ones", () => {
+  const aired = (id, episode, isAdult = false) => ({
+    episode,
+    media: { id, isAdult },
+  });
+  const result = mapSchedules([aired(1, 5), aired(2, 1, true), aired(1, 4)]);
+  assert.deepEqual(
+    result.map(({ id, currentEpisode }) => [id, currentEpisode]),
+    [["1", 5]]
+  );
 });

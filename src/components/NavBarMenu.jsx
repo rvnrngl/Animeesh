@@ -28,7 +28,7 @@ export const NavBarMenu = ({ isOpen, setIsOpen }) => {
 
   return (
     <div
-      className={`absolute top-0 right-0 transform translate-y-[40px] lg:translate-y-[69px] py-2 border transition-all duration-300 ease-in-out border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg rounded-md ${
+      className={`absolute top-0 right-4 lg:right-6 transform translate-y-[60px] lg:translate-y-[69px] py-2 border transition-all duration-300 ease-in-out border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg rounded-md ${
         isOpen ? "opacity-100" : "opacity-0"
       }`}
     >

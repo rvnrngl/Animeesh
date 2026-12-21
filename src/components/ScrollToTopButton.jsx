@@ -35,7 +35,7 @@ export const ScrollToTopButton = () => {
   return (
     <div
       className={`fixed bottom-5 right-5 bg-orange-400 dark:bg-gray-800 border-1 border-gray-900 
-      dark:border-none p-5 rounded-full group cursor-pointer z-[999] ease-in-out duration-300 ${
+      dark:border-none p-5 rounded-full group cursor-pointer z-40 ease-in-out duration-300 ${
         isVisible ? "opacity-100" : "opacity-0"
       }`}
       onClick={scrollToTop}

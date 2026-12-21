@@ -1,5 +1,5 @@
 import React from "react";
-import ImageTitle from "../assets/animeesh-title.png";
+import { Logo } from "@/components/Logo";
 import { useState } from "react";
 import { BiLock, BiSolidUserCircle } from "react-icons/bi";
 import { useCookies } from "react-cookie";
@@ -20,8 +20,8 @@ export const Auth = () => {
         {/* Auth Container */}
         <div className="w-full max-w-md bg-zinc-800 px-4 flex flex-col justify-center items-center rounded-lg">
           {/* title */}
-          <div className="w-[35%] py-4 pt-6">
-            <img src={ImageTitle} alt="Animeesh" className="w-full h-full" />
+          <div className="w-52 py-6">
+            <Logo className="w-full" />
           </div>
           {/* Login/Register */}
           <div className="w-full flex justify-between text-base md:text-lg lg:text-xl rounded-sm overflow-hidden">
