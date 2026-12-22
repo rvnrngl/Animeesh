@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { AddToListButton } from "@/components/AddToListButton";
 import { cn } from "@/lib/utils";
 import { removeTags } from "@/utils/removeTags";
+import { timeUntil } from "@/utils/timeUntil";
 
 const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -12,11 +13,14 @@ export const AnimeDetail = ({ details }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const title = details.title.english ?? details.title.userPreferred;
   const description = removeTags(details.description);
+  const next = details.nextEpisode;
+  const nextIn = next && timeUntil(next.airingAt);
 
   const facts = [
     ["Type", details.type],
     ["Episodes", details.totalEpisodes],
     ["Latest episode", details.status === "Ongoing" && details.currentEpisode],
+    ["Next episode", nextIn && `Ep ${next.episode} in ${nextIn}`],
     ["Duration", details.duration && `${details.duration} min`],
     ["Season", details.season?.toLowerCase()],
     ["Year", details.releaseDate],

@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeSuggestions } from "./mergeSuggestions.js";
 import { parseGenres } from "./genres.js";
+import { timeUntil } from "./timeUntil.js";
 
 const anime = (id, english, romaji = english) => ({
   id,
@@ -46,4 +47,13 @@ test("checkMessage: the user server reports failures with status 200", () => {
   fails({ code: 11000 }, /success/i, /already taken/);
   fails({}, /success/i, /went wrong/);
   fails({ message: "Watchlist Limit Exceeded." }, /added|already/i, /Limit/);
+});
+
+test("timeUntil counts down in days, hours and minutes", () => {
+  const now = 1_000_000_000_000;
+  const at = (minutes) => now / 1000 + minutes * 60;
+  assert.equal(timeUntil(at(2 * 1440 + 4 * 60 + 5), now), "2d 4h");
+  assert.equal(timeUntil(at(3 * 60 + 20), now), "3h 20m");
+  assert.equal(timeUntil(at(12), now), "12m");
+  assert.equal(timeUntil(at(-1), now), null);
 });
