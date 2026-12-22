@@ -4,6 +4,7 @@ import {
   FaBookmark,
   FaBroadcastTower,
   FaCalendarAlt,
+  FaCalendarDay,
   FaChartLine,
   FaClock,
   FaFire,
@@ -26,6 +27,7 @@ const LINKS = [
   { label: "Top rated", to: "/top-rated/page/1", icon: FaStar },
   { label: "Top airing", to: "/airing/page/1", icon: FaBroadcastTower },
   { label: "Upcoming", to: "/upcoming/page/1", icon: FaCalendarAlt },
+  { label: "Schedule", to: "/schedule", icon: FaCalendarDay },
   { label: "Genres", to: "/genres", icon: FaThLarge },
 ];
 const WATCH_LIST = {

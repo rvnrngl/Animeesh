@@ -1,7 +1,7 @@
 // run with: node --test src
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapAnime, mapAnimeDetail, mapSchedules } from "./apiRequests.js";
+import { mapAiring, mapAnime, mapAnimeDetail, mapSchedules } from "./apiRequests.js";
 
 test("episode counts for airing, finished and unknown anime", () => {
   const airing = mapAnime({
@@ -65,4 +65,15 @@ test("newest episodes keep the latest episode per anime and drop adult ones", ()
     result.map(({ id, currentEpisode }) => [id, currentEpisode]),
     [["1", 5]]
   );
+});
+
+test("mapAiring drops adult shows, keeps double episodes and sorts by time", () => {
+  const media = { id: 1, nextAiringEpisode: { episode: 3, airingAt: 500 } };
+  const result = mapAiring([
+    { episode: 2, airingAt: 300, media },
+    { episode: 1, airingAt: 100, media },
+    { episode: 9, airingAt: 200, media: { id: 2, isAdult: true } },
+  ]);
+  assert.deepEqual(result.map((a) => [a.id, a.episode]), [["1", 1], ["1", 2]]);
+  assert.deepEqual(result[0].nextEpisode, { episode: 3, airingAt: 500 });
 });

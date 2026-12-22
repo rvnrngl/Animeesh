@@ -14,7 +14,7 @@ const MEDIA_FIELDS = `
   genres
   episodes
   duration
-  nextAiringEpisode { episode }
+  nextAiringEpisode { episode airingAt }
   format
   season
   seasonYear
@@ -38,6 +38,17 @@ const RECENT_QUERY = `query ($page: Int, $perPage: Int, $now: Int) {
     pageInfo { currentPage hasNextPage }
     airingSchedules(airingAt_lesser: $now, sort: TIME_DESC) {
       episode
+      media { ${MEDIA_FIELDS} isAdult }
+    }
+  }
+}`;
+
+const SCHEDULE_QUERY = `query ($page: Int, $start: Int, $end: Int) {
+  Page(page: $page, perPage: 50) {
+    pageInfo { hasNextPage }
+    airingSchedules(airingAt_greater: $start, airingAt_lesser: $end, sort: TIME) {
+      episode
+      airingAt
       media { ${MEDIA_FIELDS} isAdult }
     }
   }
@@ -95,6 +106,7 @@ export const mapAnime = (media) => {
     type: media.format,
     season: media.season,
     releaseDate: media.seasonYear,
+    nextEpisode: media.nextAiringEpisode ?? undefined, // { episode, airingAt (unix seconds) }
   };
 };
 
@@ -206,6 +218,23 @@ export const fetchRecent = async (page) => {
   const now = Math.floor(Date.now() / 1000);
   const { Page } = await request(RECENT_QUERY, { page, perPage: 30, now });
   return { ...Page.pageInfo, results: mapSchedules(Page.airingSchedules) };
+};
+
+// every episode airing in a time range; one show can air twice, so no dedupe
+export const mapAiring = (schedules) =>
+  schedules
+    .filter(({ media }) => !media.isAdult)
+    .map(({ episode, airingAt, media }) => ({ ...mapAnime(media), episode, airingAt }))
+    .sort((a, b) => a.airingAt - b.airingAt);
+
+// start/end in unix seconds
+export const fetchSchedule = async (start, end) => {
+  const schedules = [];
+  for (let page = 1; ; page++) {
+    const { Page } = await request(SCHEDULE_QUERY, { page, start, end });
+    schedules.push(...Page.airingSchedules);
+    if (!Page.pageInfo.hasNextPage) return mapAiring(schedules);
+  }
 };
 
 // both home page side cards in one request, to save on the rate limit

@@ -12,6 +12,7 @@ import { User } from "./pages/User";
 import { UserProfile } from "./pages/UserProfile";
 import { UserWatchList } from "./pages/UserWatchList";
 import { StreamAnime } from "./pages/StreamAnime";
+import { Schedule } from "./pages/Schedule";
 import { HomeLayout } from "./Layout/HomeLayout";
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
             ></Route>
           ))}
           <Route path="genres" element={<Genres />}></Route>
+          <Route path="schedule" element={<Schedule />}></Route>
           <Route path="watch/:id" element={<StreamAnime />}></Route>
           <Route path="search" element={<SearchAnime />}></Route>
           <Route path="user" element={<User />}>
